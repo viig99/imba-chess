@@ -2,6 +2,12 @@
 
 Chess sequence modeling, configurable search self-play learning, and model evaluation against Stockfish. The HSTU model consumes complete board/move histories; native chess primitives handle legal moves, board encoding and terminal rules.
 
+**[▶ Watch Inside One Move](Inside-One-Move.mp4?raw=true)** · 38 seconds · Narrated in English with optional captions
+
+See why Imba chooses a knight capture over its early favorite, a bishop move, after 256 simulations.
+
+[![Imba’s initial move probabilities and the three leading moves on the board](docs/inside-one-move.png)](Inside-One-Move.mp4?raw=true)
+
 ## Latest self-play result — 2026-10-23
 
 **EMA-2000 scored 60.5% against strength-limited Stockfish 2600: 47 wins,
