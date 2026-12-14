@@ -1,0 +1,6 @@
+{
+  "reference": "flatten53250_supervised_last_checkpoint.pt",
+  "games": 100000,
+  "top1_acc": 0.478382,
+  "top10_acc": 0.953420
+}

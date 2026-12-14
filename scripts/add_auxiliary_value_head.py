@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from imba_chess.config import load_repo_config
 from imba_chess.data.move_vocab import MoveVocab
-from imba_chess.model import HSTUChessModel, build_hstu_chess_config
+from imba_chess.model import build_chess_model, build_hstu_chess_config
 from imba_chess.model.checkpoint import load_initial_weights
 
 
@@ -30,7 +30,7 @@ def main():
     model_config = build_hstu_chess_config(repo.model, move_vocab_size=len(MoveVocab.load(repo.vocab.path)))
     if not model_config.enable_auxiliary_value_head:
         raise ValueError(f"{args.model_config} has no auxiliary value head")
-    model = HSTUChessModel(model_config)
+    model = build_chess_model(model_config, vocab=MoveVocab.load(repo.vocab.path))
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     load_initial_weights(model, checkpoint, allow_missing_prefixes=("auxiliary_value_head.",))
     head = model.auxiliary_value_head

@@ -21,7 +21,7 @@ from imba_chess.data.move_vocab import MoveVocab
 from imba_chess.eval import cozy_bridge
 from imba_chess.eval.search import PositionEval
 from imba_chess.model import (
-    HSTUChessModel,
+    build_chess_model,
     build_hstu_chess_config,
     create_batch_dense_mask,
 )
@@ -174,7 +174,7 @@ def load_hstu_checkpoint(
         action_value_head_width=checkpoint.get("model_config", {}).get("action_value_head_width"),
     )
 
-    model: torch.nn.Module = HSTUChessModel(model_cfg).to(device)
+    model: torch.nn.Module = build_chess_model(model_cfg, vocab=move_vocab).to(device)
     load_initial_weights(model, {"model": normalized_state_dict})
     model.eval()
     compile_enabled = False

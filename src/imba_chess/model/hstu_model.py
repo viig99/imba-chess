@@ -27,6 +27,9 @@ class HSTUChessConfig:
     attention_dim: int = 128
     num_heads: int = 4
     num_layers: int = 6
+    board_encoder_layers: int = 2
+    board_encoder_heads: int = 4
+    square_readout: bool = False
     dropout: float = 0.1
     max_position_embeddings: int = 6144
     halfmove_vocab_size: int = 128
@@ -72,6 +75,9 @@ def build_hstu_chess_config(
         attention_dim=int(model_config.attention_dim),
         num_heads=int(model_config.num_heads),
         num_layers=int(model_config.num_layers),
+        board_encoder_layers=int(model_config.board_encoder_layers),
+        board_encoder_heads=int(model_config.board_encoder_heads),
+        square_readout=bool(model_config.square_readout),
         dropout=float(model_config.dropout),
         max_position_embeddings=int(model_config.max_position_embeddings),
         halfmove_vocab_size=int(model_config.halfmove_vocab_size),
@@ -164,8 +170,6 @@ def create_batch_dense_mask(
 # 64-dim keeps the encoder at ~2/3 of the trunk's per-token FLOPs; 128-dim
 # quadruples it and roughly triples the training step.
 _BOARD_ENCODER_DIM = 64
-_BOARD_ENCODER_HEADS = 4
-_BOARD_ENCODER_LAYERS = 2
 
 
 class _ValueBlock(nn.Module):
@@ -267,6 +271,9 @@ class BoardSquareEncoder(nn.Module):
         self.out_proj = nn.Linear(64 * dim, out_dim)
 
     def forward(self, squares: torch.Tensor) -> torch.Tensor:
+        return self.out_proj(self.encode_squares(squares).flatten(1))
+
+    def encode_squares(self, squares: torch.Tensor) -> torch.Tensor:
         # Not checkpointed: under torch.compile, checkpointing a block that
         # contains SDPA makes AOT-autograd wrap the kernel in
         # graphsafe_run_with_rng_state (to keep RNG state consistent across
@@ -275,7 +282,7 @@ class BoardSquareEncoder(nn.Module):
         # is fine; it's specifically the compiled-recompute path that's broken.
         for block in self.blocks:
             squares = block(squares)
-        return self.out_proj(self.final_norm(squares).flatten(1))
+        return self.final_norm(squares)
 
 
 class HSTUChessModel(nn.Module):
@@ -310,10 +317,13 @@ class HSTUChessModel(nn.Module):
         # under mean pooling to a bag of material (the square term is constant),
         # making piece placement invisible to the model.
         self.piece_square_embedding = nn.Embedding(13 * 64, _BOARD_ENCODER_DIM)
+        if (config.board_encoder_layers < 1 or config.board_encoder_heads < 1
+                or _BOARD_ENCODER_DIM % config.board_encoder_heads):
+            raise ValueError("Invalid square encoder depth or head count")
         self.board_encoder = BoardSquareEncoder(
             dim=_BOARD_ENCODER_DIM,
-            num_heads=_BOARD_ENCODER_HEADS,
-            num_layers=_BOARD_ENCODER_LAYERS,
+            num_heads=config.board_encoder_heads,
+            num_layers=config.board_encoder_layers,
             out_dim=d,
         )
         self.seq_token_embedding = nn.Embedding(2, d)
@@ -419,6 +429,12 @@ class HSTUChessModel(nn.Module):
         # V(s) = sum_a pi(a|s) Q(s, a) from the policy and action-value heads).
         self.value_source = "head"
 
+    def board_policy_logits(self, x: torch.Tensor, initial: torch.Tensor | None) -> torch.Tensor:
+        return self.prediction_head(x)
+
+    def _board_features(self, piece_ids):
+        return self._embed_board(piece_ids), None
+
     def value_logits(self, x: torch.Tensor, policy_logits: torch.Tensor) -> torch.Tensor:
         """Value readout shared by forward, both decode paths and TensorDecoder.
 
@@ -445,6 +461,11 @@ class HSTUChessModel(nn.Module):
         return ids.clamp(min=0, max=num_embeddings - 1)
 
     def _build_content(self, batch: dict[str, Any]) -> torch.Tensor:
+        return self._content_and_stream(batch)[0]
+
+    def _content_and_stream(
+        self, batch: dict[str, Any]
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
         device = self.piece_square_embedding.weight.device
         piece_ids = batch["piece_ids"].to(
             device=device, dtype=torch.long, non_blocking=True
@@ -486,7 +507,7 @@ class HSTUChessModel(nn.Module):
             self.prev_move_embedding.num_embeddings,
         )
 
-        board = self._embed_board(piece_ids)
+        board, initial = self._board_features(piece_ids)
         return (
             board
             + self.seq_token_embedding(seq_token_id)
@@ -496,7 +517,7 @@ class HSTUChessModel(nn.Module):
             + self.halfmove_embedding(halfmove_bucket_id)
             + self.fullmove_embedding(fullmove_bucket_id)
             + self.prev_move_embedding(prev_move_id)
-        )
+        ), initial
 
     def forward(
         self,
@@ -510,7 +531,7 @@ class HSTUChessModel(nn.Module):
         seq_offsets = batch["seq_offsets"].to(
             device=device, dtype=torch.long, non_blocking=True
         )
-        content = self._build_content(batch)
+        content, initial = self._content_and_stream(batch)
         x = self.position_embedding(content, seq_offsets)
 
         if self.layers and block_mask is None:
@@ -544,7 +565,7 @@ class HSTUChessModel(nn.Module):
                 x = layer(x=x, block_mask=block_mask)
 
         x = self.final_norm(x)
-        policy_logits = self.prediction_head(x)
+        policy_logits = self.board_policy_logits(x, initial)
         output: dict[str, torch.Tensor] = {
             "logits": policy_logits,
             "policy_logits": policy_logits,
@@ -683,7 +704,7 @@ class HSTUChessModel(nn.Module):
         assert not self.training, "forward_decode is inference-only"
         device = self.piece_square_embedding.weight.device
         positions = positions.to(device=device, dtype=torch.long)
-        content = self._build_content(new_token_batch)
+        content, initial = self._content_and_stream(new_token_batch)
         x = self.position_embedding.at_positions(content, positions)
 
         new_kv: list[tuple[torch.Tensor, torch.Tensor]] = []
@@ -707,7 +728,7 @@ class HSTUChessModel(nn.Module):
 
         x = self.final_norm(x)
         output: dict[str, Any] = {
-            "logits": self.prediction_head(x),
+            "logits": self.board_policy_logits(x, initial),
             "kv": new_kv,
         }
         if self.value_head is not None:
@@ -772,7 +793,7 @@ class HSTUChessModel(nn.Module):
         if group_sizes is None:
             group_index = group_index.to(device=device, dtype=torch.long)
         prefix_lens = prefix_lens.to(device=device, dtype=torch.long)
-        content = self._build_content(new_token_batch)
+        content, initial = self._content_and_stream(new_token_batch)
         batch_size = int(content.shape[0])
         num_groups = int(prefix_lens.numel())
         if len(prefix_lens_list) != num_groups:
@@ -905,7 +926,7 @@ class HSTUChessModel(nn.Module):
 
         x = self.final_norm(x)
         output: dict[str, Any] = {
-            "logits": self.prediction_head(x),
+            "logits": self.board_policy_logits(x, initial),
             "kv": new_kv,
         }
         if self.value_head is not None:

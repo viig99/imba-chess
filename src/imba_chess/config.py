@@ -81,6 +81,9 @@ class ModelConfig:
     attention_dim: int = 128
     num_heads: int = 4
     num_layers: int = 6
+    board_encoder_layers: int = 2
+    board_encoder_heads: int = 4
+    square_readout: bool = False
     dropout: float = 0.1
     max_position_embeddings: int = 6144
     halfmove_vocab_size: int = 128

@@ -31,7 +31,7 @@ from imba_chess.data import (
 from imba_chess.eval import create_next_move_evaluator
 from imba_chess.optim import build_decay_param_groups as _build_decay_param_groups
 from imba_chess.model import (
-    HSTUChessModel,
+    build_chess_model,
     build_hstu_chess_config,
     create_batch_block_mask,
 )
@@ -54,6 +54,8 @@ def parse_args() -> argparse.Namespace:
         help="Checkpoint path to resume from (or to load in eval-only mode).",
     )
     parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--match-validation", type=Path,
+                        help="Stop after a full validation matches the reference JSON thresholds.")
     parser.add_argument(
         "--init-weights", type=Path, default=None,
         help="Strictly load model weights only; start a fresh optimizer, schedule and step count.",
@@ -457,7 +459,7 @@ def main() -> None:
         repo_config.model,
         move_vocab_size=len(move_vocab),
     )
-    model: torch.nn.Module = HSTUChessModel(model_cfg).to(device)
+    model: torch.nn.Module = build_chess_model(model_cfg, vocab=move_vocab).to(device)
     initialization = None
     if args.init_weights is not None:
         checkpoint = torch.load(args.init_weights, map_location="cpu", weights_only=False)
@@ -671,6 +673,12 @@ def main() -> None:
         "trainer": trainer,
         "scaler": scaler,
     }
+    target = None
+    if args.match_validation is not None:
+        target = json.loads(args.match_validation.read_text())
+        if (args.max_eval_batches is not None or target["games"] != repo_config.dataset.val_max_games
+                or any(not 0 < target[k] <= 1 for k in ("top1_acc", "top10_acc"))):
+            raise ValueError("Expected full-split top-1 and top-10 validation targets")
     # Keep the branch origin alongside the new run's checkpoints.
     if initialization is not None:
         checkpoint_dir.joinpath("initialization.json").write_text(
@@ -824,7 +832,19 @@ def main() -> None:
             seed=int(repo_config.training.seed),
             epoch_length=eval_epoch_length,
         )
-        _print_eval_metrics("val_full", full_val_evaluator.state.metrics)
+        metrics = full_val_evaluator.state.metrics
+        _print_eval_metrics("val_full", metrics)
+        if (target is not None and int(metrics["game_count"]) == target["games"]
+                and all(metrics[k] >= target[k] for k in ("top1_acc", "top10_acc"))):
+            # Publish the evaluated weights atomically before handing off to self-play.
+            path = checkpoint_dir / "matched.pt"
+            temp = path.with_suffix(".tmp")
+            torch.save({"model": model.state_dict(), "iteration": engine.state.iteration,
+                        "validation": {k: float(metrics[k]) for k in ("top1_acc", "top10_acc")}},
+                       temp)
+            temp.replace(path)
+            print(f"Reached validation targets at step {engine.state.iteration}", flush=True)
+            engine.terminate()
 
     @trainer.on(Events.EPOCH_COMPLETED)
     def _epoch_summary(engine: Engine) -> None:

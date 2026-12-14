@@ -8,7 +8,11 @@ from .hstu_model import (
 )
 from .position_embedding import PositionEmbedding
 
+from .square_hstu import SquareHSTUChessModel, build_chess_model
+
 __all__ = [
+    "SquareHSTUChessModel",
+    "build_chess_model",
     "SequentialTransductionUnitJagged",
     "HSTUChessConfig",
     "HSTUChessModel",

@@ -21,9 +21,8 @@ class TensorDecoder(torch.nn.Module):
         rows, H, d] holding every evaluated node; chain: [g, S] each row's
         ancestor arena rows; lengths/depths: [g] real prefix and suffix sizes."""
         model = self.model
-        x = model.position_embedding.at_positions(
-            model._build_content(batch), positions
-        )
+        content, initial = model._content_and_stream(batch)
+        x = model.position_embedding.at_positions(content, positions)
         new_kv = []
         for index, layer in enumerate(model.layers):
             residual = x.unsqueeze(1)
@@ -62,7 +61,7 @@ class TensorDecoder(torch.nn.Module):
             x = (layer._o(F.silu(u) * attn) + residual).squeeze(1)
             new_kv.append((k, v))
         x = model.final_norm(x)
-        output = {"logits": model.prediction_head(x), "kv": new_kv}
+        output = {"logits": model.board_policy_logits(x, initial), "kv": new_kv}
         if model.value_head is not None:
             output["value_logits"] = model.value_logits(x, output["logits"])
         return output

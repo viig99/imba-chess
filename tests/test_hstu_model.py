@@ -506,3 +506,29 @@ def test_deep_value_head_shape_and_training_step():
 def test_value_head_config_validation(overrides, message):
     with pytest.raises(ValueError, match=message):
         HSTUChessModel(_value_config(**overrides))
+
+
+def test_square_readout_gradient_geometry_and_cached_decode():
+    from imba_chess.data.move_vocab import MoveVocab
+    from tests.test_prefix_decode import _full_batch, _random_token_ids
+
+    vocab = MoveVocab.build_static()
+    from imba_chess.model import SquareHSTUChessModel
+    model = SquareHSTUChessModel(HSTUChessConfig(
+        move_vocab_size=len(vocab), model_dim=32, num_heads=2, num_layers=2,
+        linear_hidden_dim=8, attention_dim=8, dropout=0., max_position_embeddings=64,
+        board_encoder_layers=3, board_encoder_heads=2, square_readout=True,
+    )).eval()
+    assert len(model.board_encoder.blocks) == 3
+    move = vocab.token_to_id["e2e4"]
+    assert model.move_pairs[move].item() == 12 * 64 + 28
+    ids = _random_token_ids(6, 11)
+    full = model(_full_batch(ids), return_loss=False)["logits"]
+    full[-1, move].backward()
+    for layer in (model.square_pair, model.square_condition, model.board_encoder.blocks[2].qkv):
+        assert layer.weight.grad.abs().sum() > 0
+    with torch.no_grad():
+        prefill = model(_full_batch({k: v[:-1] for k, v in ids.items()}), return_loss=False, return_kv=True)
+        decoded = model.forward_decode(new_token_batch={k: v[-1:] for k, v in ids.items()},
+                                       positions=torch.tensor([5]), prefix_kv=prefill["kv_caches"])
+    torch.testing.assert_close(decoded["logits"], full[-1:], atol=1e-5, rtol=1e-5)
