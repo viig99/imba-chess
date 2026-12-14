@@ -54,6 +54,8 @@ def parse_args() -> argparse.Namespace:
         help="Checkpoint path to resume from (or to load in eval-only mode).",
     )
     parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--plateau", action="store_true",
+                        help="Stop on sustained full-validation saturation using checkpoint_dir/plateau.json")
     parser.add_argument("--match-validation", type=Path,
                         help="Stop after a full validation matches the reference JSON thresholds.")
     parser.add_argument(
@@ -673,6 +675,18 @@ def main() -> None:
         "trainer": trainer,
         "scaler": scaler,
     }
+    plateau_path = checkpoint_dir / "plateau.json"
+    if args.plateau:
+        if args.match_validation or args.max_eval_batches is not None or not repo_config.dataset.val_max_games:
+            raise ValueError("Plateau mode requires a fixed full validation split")
+        if not plateau_path.exists():
+            from imba_chess.plateau import fresh_plateau
+            plateau_path.write_text(json.dumps(fresh_plateau(repo_config.dataset.val_max_games), indent=2))
+        elif not args.resume and json.loads(plateau_path.read_text())["iteration"]:
+            raise ValueError("Use --resume or choose a new checkpoint directory")
+        if json.loads(plateau_path.read_text())["stopped"]:
+            print("Validation already saturated")
+            return
     target = None
     if args.match_validation is not None:
         target = json.loads(args.match_validation.read_text())
@@ -834,6 +848,11 @@ def main() -> None:
         )
         metrics = full_val_evaluator.state.metrics
         _print_eval_metrics("val_full", metrics)
+        if args.plateau:
+            from imba_chess.plateau import record_validation
+            if record_validation(plateau_path, metrics, engine.state.iteration, model):
+                print("Stopping at validation plateau", flush=True)
+                engine.terminate()
         if (target is not None and int(metrics["game_count"]) == target["games"]
                 and all(metrics[k] >= target[k] for k in ("top1_acc", "top10_acc"))):
             # Publish the evaluated weights atomically before handing off to self-play.

@@ -84,6 +84,8 @@ class ModelConfig:
     board_encoder_layers: int = 2
     board_encoder_heads: int = 4
     square_readout: bool = False
+    square_relative_bias: bool = False
+    square_value_queries: int = 0
     dropout: float = 0.1
     max_position_embeddings: int = 6144
     halfmove_vocab_size: int = 128

@@ -10,7 +10,10 @@ from .position_embedding import PositionEmbedding
 
 from .square_hstu import SquareHSTUChessModel, build_chess_model
 
+from .square_hstu_v2 import SquareHSTUV2
+
 __all__ = [
+    "SquareHSTUV2",
     "SquareHSTUChessModel",
     "build_chess_model",
     "SequentialTransductionUnitJagged",

@@ -1,0 +1,72 @@
+# Square-aware HSTU for supervised pretraining from scratch.
+[dataset]
+min_avg_elo = 2000
+test_min_avg_elo = 2400
+min_time_control_sec = 180
+split = "train"
+dataset_name = "Lichess/standard-chess-games"
+train_start_month = "2021-01"
+train_end_month = "2025-06"
+val_start_month = "2025-07"
+val_end_month = "2025-07"
+test_start_month = "2025-08"
+test_end_month = "2025-09"
+val_max_games = 100000
+test_max_games = 100000
+cache_dir = "artifacts/hf_cache"
+val_local_corpus_path = "artifacts/corpus/v4_val_no_bots_125k.parquet"
+parquet_batch_size = 8192
+max_seq_len = 512
+shuffle_train_month_files_on_start = true
+train_shuffle_buffer_size = 10000
+train_month_shuffle_seed = 42
+
+[board_state]
+en_passant = "legal"
+halfmove_max = 100
+halfmove_bucket_size = 2
+fullmove_max = 200
+fullmove_bucket_size = 2
+
+[vocab]
+path = "artifacts/move_vocab_static_uci.json"
+include_unk = false
+
+[dataloader]
+# Local 16 GiB card. Leave room for the desktop.
+max_tokens_per_batch = 16384
+num_workers = 6
+pin_memory = true
+prefetch_factor = 2
+persistent_workers = true
+
+[model]
+model_dim = 768
+linear_hidden_dim = 64
+attention_dim = 64
+num_heads = 12
+num_layers = 6
+board_encoder_layers = 3
+board_encoder_heads = 2
+square_readout = true
+square_relative_bias = true
+square_value_queries = 4
+dropout = 0.0
+max_position_embeddings = 513
+halfmove_vocab_size = 128
+fullmove_vocab_size = 128
+ignore_index = -100
+relative_attention_bias = "position"
+label_smoothing = 0.0
+elo_weight_min_elo = 2000
+elo_weight_max_elo = 2800
+elo_loss_weight_alpha = 2.0
+elo_loss_weight_strength = 3.0
+enable_value_head = true
+enable_auxiliary_value_head = true
+auxiliary_value_heads = 3
+value_loss_weight = 1.0
+value_head_width = 512
+value_head_blocks = 2
+value_head_expansion = 2
+moves_left_loss_weight = 0.05

@@ -47,8 +47,14 @@ class SquareHSTUChessModel(HSTUChessModel):
 
 
 def build_chess_model(config: HSTUChessConfig, *, vocab: MoveVocab | None = None):
+    v2 = config.square_relative_bias or config.square_value_queries != 0
+    if v2 and not config.square_readout:
+        raise ValueError("V2 requires the square readout")
     if config.square_readout:
         if vocab is not None and vocab.token_to_id != MoveVocab.build_static().token_to_id:
             raise ValueError("Square readout requires canonical static UCI move IDs")
+        if v2:
+            from .square_hstu_v2 import SquareHSTUV2
+            return SquareHSTUV2(config)
         return SquareHSTUChessModel(config)
     return HSTUChessModel(config)

@@ -30,6 +30,8 @@ class HSTUChessConfig:
     board_encoder_layers: int = 2
     board_encoder_heads: int = 4
     square_readout: bool = False
+    square_relative_bias: bool = False
+    square_value_queries: int = 0
     dropout: float = 0.1
     max_position_embeddings: int = 6144
     halfmove_vocab_size: int = 128
@@ -78,6 +80,8 @@ def build_hstu_chess_config(
         board_encoder_layers=int(model_config.board_encoder_layers),
         board_encoder_heads=int(model_config.board_encoder_heads),
         square_readout=bool(model_config.square_readout),
+        square_relative_bias=bool(model_config.square_relative_bias),
+        square_value_queries=int(model_config.square_value_queries),
         dropout=float(model_config.dropout),
         max_position_embeddings=int(model_config.max_position_embeddings),
         halfmove_vocab_size=int(model_config.halfmove_vocab_size),
@@ -225,6 +229,7 @@ class _SquareAttentionBlock(nn.Module):
     def __init__(self, *, dim: int, num_heads: int) -> None:
         super().__init__()
         self.num_heads = num_heads
+        self.relative_bias = None
         self.attn_norm = nn.LayerNorm(dim)
         self.qkv = nn.Linear(dim, 3 * dim, bias=False)
         self.attn_out = nn.Linear(dim, dim, bias=False)
@@ -244,7 +249,8 @@ class _SquareAttentionBlock(nn.Module):
         # fake kernel and the real one; materializing avoids that (cheap at
         # this size: 64 squares).
         q, k, v = (t.contiguous() for t in qkv.permute(2, 0, 3, 1, 4).unbind(0))
-        attn = F.scaled_dot_product_attention(q, k, v)
+        bias = self.relative_bias().to(q.dtype) if self.relative_bias is not None else None
+        attn = F.scaled_dot_product_attention(q, k, v, attn_mask=bias)
         attn = attn.transpose(1, 2).reshape(boards, squares, dim)
         x = x + self.attn_out(attn)
         return x + self.mlp(self.mlp_norm(x))
@@ -429,6 +435,9 @@ class HSTUChessModel(nn.Module):
         # V(s) = sum_a pi(a|s) Q(s, a) from the policy and action-value heads).
         self.value_source = "head"
 
+    def board_value_input(self, x: torch.Tensor, initial: torch.Tensor | None) -> torch.Tensor:
+        return x
+
     def board_policy_logits(self, x: torch.Tensor, initial: torch.Tensor | None) -> torch.Tensor:
         return self.prediction_head(x)
 
@@ -574,12 +583,13 @@ class HSTUChessModel(nn.Module):
             output["kv_caches"] = kv_caches  # type: ignore[assignment]
         value_logits: torch.Tensor | None = None
         if self.value_head is not None:
+            value_input = self.board_value_input(x, initial)
             if self.training and self.auxiliary_value_head is not None:
-                features = self.value_head[:-1](x)
+                features = self.value_head[:-1](value_input)
                 value_logits = self.value_head[-1](features)
                 output["auxiliary_value_logits"] = self.auxiliary_value_head(features)
             else:
-                value_logits = self.value_logits(x, policy_logits)
+                value_logits = self.value_logits(value_input, policy_logits)
             output["value_logits"] = value_logits
         if self.action_value_head is not None:
             output["q"] = torch.tanh(self.action_value_head(x))
@@ -732,7 +742,7 @@ class HSTUChessModel(nn.Module):
             "kv": new_kv,
         }
         if self.value_head is not None:
-            output["value_logits"] = self.value_logits(x, output["logits"])
+            output["value_logits"] = self.value_logits(self.board_value_input(x, initial), output["logits"])
         if self.action_value_head is not None:
             output["q"] = torch.tanh(self.action_value_head(x))
         return output
@@ -930,7 +940,7 @@ class HSTUChessModel(nn.Module):
             "kv": new_kv,
         }
         if self.value_head is not None:
-            output["value_logits"] = self.value_logits(x, output["logits"])
+            output["value_logits"] = self.value_logits(self.board_value_input(x, initial), output["logits"])
         if self.action_value_head is not None:
             output["q"] = torch.tanh(self.action_value_head(x))
         return output

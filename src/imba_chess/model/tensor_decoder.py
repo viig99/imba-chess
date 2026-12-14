@@ -63,7 +63,7 @@ class TensorDecoder(torch.nn.Module):
         x = model.final_norm(x)
         output = {"logits": model.board_policy_logits(x, initial), "kv": new_kv}
         if model.value_head is not None:
-            output["value_logits"] = model.value_logits(x, output["logits"])
+            output["value_logits"] = model.value_logits(model.board_value_input(x, initial), output["logits"])
         return output
 
 
