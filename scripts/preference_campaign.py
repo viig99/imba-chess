@@ -1,10 +1,10 @@
-"""Fork the stopped V2 checkpoint once, then run 500 Preference Transfer V1 iterations.
+"""Continue Preference Transfer from V1 at 1301 to 1751 with only the main value loss.
 
 Run from the repository root. Repeating the command resumes the same campaign.
-Create artifacts/preference-v1/long/STOP to pause after the current block.
+Create artifacts/preference-v2/long/STOP to pause after the current block.
 """
 import argparse
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 import shutil
@@ -13,21 +13,25 @@ import sys
 
 import torch
 
+from imba_chess.config import load_repo_config
+from imba_chess.data.move_vocab import MoveVocab
 from imba_chess.data.self_play_store import atomic_json
+from imba_chess.model import build_chess_model, build_hstu_chess_config
+from imba_chess.optim import build_decay_param_groups
 from imba_chess.self_play.config import load_config
 from imba_chess.self_play.evaluation import evaluate_pair_checkpoints
 from imba_chess.self_play.runtime import load_runtime, run_lock
 from imba_chess.self_play.seeds import file_hash, load_seeds
 from imba_chess.self_play.trainer import atomic_checkpoint
 
-SOURCE = Path("artifacts/square768_v2/rl")
-OUT = Path("artifacts/preference-v1/long")
+SOURCE = Path("artifacts/preference-v1/long/rl")
+OUT = Path("artifacts/preference-v2/long")
 RUN = OUT / "rl"
-PREVIOUS = Path("config/self_play_square768_v2.toml")
-CONFIG = Path("config/self_play_preference_v1.toml")
+PREVIOUS = Path("config/self_play_preference_v1.toml")
+CONFIG = Path("config/self_play_preference_v2.toml")
 SEEDS = Path("artifacts/corpus/v4_self_play_seeds_4096.json")
-START = 1251
-END = START + 500
+START = 1301
+END = 1751
 
 
 def read(path):
@@ -38,6 +42,32 @@ def ema(i):
     return OUT / f"ema-{i:06}.pt"
 
 
+def drop_auxiliary_moments(model, optimizer, learning):
+    """Project the old optimizer groups onto the trainable parameters by identity.
+
+    PyTorch restores moments by group order. The auxiliary weight and bias are
+    in different groups and neither is guaranteed to be the last entry.
+    """
+    before = build_decay_param_groups(model, weight_decay=learning.weight_decay)
+    frozen = {id(p) for p in model.auxiliary_value_head.parameters()}
+    removed = set()
+    for group, source in zip(optimizer["param_groups"], before, strict=True):
+        keep = []
+        for key, param in zip(group["params"], source["params"], strict=True):
+            moments = optimizer["state"].get(key, {})
+            for name in ("exp_avg", "exp_avg_sq"):
+                if name in moments and moments[name].shape != param.shape:
+                    raise ValueError("V1 optimizer parameter order mismatch")
+            if id(param) in frozen:
+                removed.add(id(param))
+                optimizer["state"].pop(key, None)
+            else:
+                keep.append(key)
+        group["params"] = keep
+    if not frozen or removed != frozen:
+        raise ValueError("Missing V1 auxiliary parameters")
+
+
 def fork():
     """Copy replay, stream cursor and full optimizer state without sharing writable files."""
     tmp = OUT / "initializing"
@@ -46,14 +76,21 @@ def fork():
         previous = load_config(PREVIOUS)
         if (state["iteration"] != START or state["phase"] != "collect" or state["halted"]
                 or state["config_id"] != previous.identifier):
-            raise ValueError("Expected the paused V2 collection at iteration 1251")
-        expected = replace(previous, learning=replace(
-            previous.learning, preference_transfer=True, policy_surprise_enabled=False))
-        if expected != load_config(CONFIG):
-            raise ValueError("Only the policy objective should change")
+            raise ValueError("Expected the paused V1 collection at iteration 1301")
+        current = load_config(CONFIG)
+        if replace(previous, learning=replace(previous.learning, auxiliary_value_weight=0.0)) != current:
+            raise ValueError("Only the auxiliary value weight should change")
         saved = torch.load(state["checkpoint"], map_location="cpu", mmap=True, weights_only=False)
-        if saved["progress"] != state or saved["steps"] != 52900:
+        if (saved["progress"] != state or saved["config_id"] != previous.identifier
+                or saved["learning_config"] != asdict(previous.learning)):
             raise ValueError("Checkpoint and published phase disagree")
+        repo = load_repo_config(previous.base_config)
+        vocab = MoveVocab.load(repo.vocab.path)
+        model = build_chess_model(build_hstu_chess_config(repo.model, move_vocab_size=len(vocab)), vocab=vocab)
+        model.load_state_dict(saved["model"], strict=True)
+        drop_auxiliary_moments(model, saved["optimizer"], previous.learning)
+        state["config_id"] = saved["config_id"] = current.identifier
+        saved["learning_config"] = asdict(current.learning)
         tmp.mkdir()
         for name in ("stream", "replay"):
             shutil.copytree(SOURCE / name, tmp / name)
@@ -95,7 +132,7 @@ def evaluate(i):
         run("extract_ema", "--checkpoint", RUN / f"actor-{i:06}.pt", "--output", ema(i))
     if not (OUT / f"golden-{i:06}.json").exists():
         run("preference_gate", "golden", "--iteration", i)
-    if (i - START) % 100 == 0:
+    if (END - i) % 100 == 0:
         report = OUT / f"h2h-{i:06}.json"
         if not report.exists() or "interval" not in read(report):
             run("preference_campaign", "--match", i)
@@ -120,7 +157,7 @@ def campaign():
         if i == END or (OUT / "STOP").exists():
             return
         target = i + 25 - (i - START) % 25
-        run("run_self_play", "--config", CONFIG, "--previous-config", PREVIOUS, "--resume",
+        run("run_self_play", "--config", CONFIG, "--resume",
             "--output", RUN, "--collect-workers", 3, "--concurrent-games", 96,
             "--screen-games", 1000000000, "--save-every", 1, "--max-iterations", target)
         if read(RUN / "state.json")["iteration"] < target:

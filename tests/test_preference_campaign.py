@@ -12,7 +12,7 @@ def test_campaign_resumes_and_evaluates_before_advancing(monkeypatch, tmp_path):
     monkeypatch.setattr(campaign, "OUT", tmp_path)
     monkeypatch.setattr(campaign, "RUN", run)
     state = run / "state.json"
-    campaign.atomic_json(state, dict(iteration=1276, phase="collect", halted=False))
+    campaign.atomic_json(state, dict(iteration=1301, phase="collect", halted=False))
     calls = []
 
     def record(script, *args):
@@ -23,9 +23,9 @@ def test_campaign_resumes_and_evaluates_before_advancing(monkeypatch, tmp_path):
 
     monkeypatch.setattr(campaign, "run", record)
     campaign.campaign()
-    assert calls[:3] == ["extract_ema", "preference_gate", "run_self_play"]
-    assert calls.count("preference_gate") == 20
-    assert calls.count("run_self_play") == 19
+    assert calls[:3] == ["run_self_play", "extract_ema", "preference_gate"]
+    assert calls.count("preference_gate") == 18
+    assert calls.count("run_self_play") == 18
     assert calls.count("preference_campaign") == 5
     assert calls[-1] == "run_stockfish_eval"
     assert campaign.read(state)["iteration"] == 1751
@@ -45,3 +45,39 @@ def test_temperature_control_removes_pure_scaling(monkeypatch):
     assert (gains["absolute"] > 0).all()
     assert gains["residual"].abs().max() < 1e-6
     assert not gains["top1"].any()
+
+
+def test_main_only_migration_preserves_moments_by_parameter(monkeypatch):
+    from dataclasses import replace
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import preference_campaign as campaign
+
+    old = campaign.load_config(campaign.PREVIOUS)
+    new = campaign.load_config(campaign.CONFIG)
+    assert new == replace(old, learning=replace(old.learning, auxiliary_value_weight=0.0))
+    assert new.learning.preference_transfer and new.learning.value_search_mix == .5
+    assert new.learning.value_search_source == "improved_wdl"
+
+    model = torch.nn.Module()
+    model.before = torch.nn.Linear(2, 3)
+    model.auxiliary_value_head = torch.nn.Linear(2, 9)
+    model.after = torch.nn.Linear(2, 3)
+    def optimizer():
+        groups = campaign.build_decay_param_groups(model, weight_decay=old.learning.weight_decay)
+        return torch.optim.AdamW(groups)
+    src = optimizer()
+    for i, p in enumerate(model.parameters()):
+        p.grad = torch.full_like(p, i + 1.)
+    src.step()
+    saved = src.state_dict()
+    campaign.drop_auxiliary_moments(model, saved, old.learning)
+    model.auxiliary_value_head.requires_grad_(False)
+    dst = optimizer()
+    dst.load_state_dict(saved)
+    assert len(dst.state) == 4
+    for p in model.parameters():
+        if p.requires_grad:
+            for name, value in src.state[p].items():
+                torch.testing.assert_close(dst.state[p][name], value)
+        else:
+            assert p not in dst.state

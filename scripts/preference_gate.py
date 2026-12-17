@@ -154,7 +154,7 @@ def main():
                       positions=int(test.sum()), games=int(games[test].unique().numel()),
                       **{k:interval(x) for k,x in gains.items()})
         print(report, flush=True)
-        atomic_json(OUT/"long"/f"golden-{args.iteration:06}.json", report)
+        atomic_json(ema(args.iteration).parent/f"golden-{args.iteration:06}.json", report)
         return
     root = OUT/"pilot" if args.stage=="initial" else Path("artifacts/square768_v2/objectives")
     state = json.loads((root/"state.json").read_text())
