@@ -118,6 +118,7 @@ class LearningConfig:
     # Per-step decay of an exponential moving average of the weights, screened
     # next to the raw actor; 0 disables it. Collection always uses raw weights.
     ema_decay: float = 0.0
+    preference_transfer: bool = False
 
     @property
     def auxiliary_value_lambdas(self):
@@ -144,6 +145,10 @@ class LearningConfig:
             raise ValueError("value_search_source must be search_wdl or improved_wdl")
         if type(self.gradient_accumulation) is not int or self.gradient_accumulation < 1:
             raise ValueError("gradient_accumulation must be a positive integer")
+        if type(self.preference_transfer) is not bool:
+            raise ValueError("preference_transfer must be boolean")
+        if self.preference_transfer and self.policy_surprise_enabled:
+            raise ValueError("preference transfer requires uniform policy weights")
         if type(self.policy_surprise_enabled) is not bool:
             raise ValueError("policy_surprise_enabled must be boolean")
         if not math.isfinite(self.policy_surprise_fraction) or not 0 <= self.policy_surprise_fraction <= 1:
@@ -202,6 +207,8 @@ class SelfPlayConfig:
     @cached_property
     def identifier(self):
         settings = asdict(self)
+        if not self.learning.preference_transfer:
+            del settings["learning"]["preference_transfer"]
         if self.collection.inference_dtype == "float32":
             # Runs started before the option existed keep their identity.
             del settings["collection"]["inference_dtype"]
@@ -262,7 +269,7 @@ def load_config(path):
     ):
         raise ValueError("the fast search must be smaller than the full [search]")
     for section in (cfg.collection, cfg.replay, cfg.learning):
-        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("value_weight", "value_search_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
+        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("preference_transfer", "value_weight", "value_search_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
             raise ValueError("stage-2 sizes and learning settings must be positive")
     if not all(math.isfinite(v) for v in asdict(cfg.run).values()):
         raise ValueError("run settings must be finite")

@@ -5,6 +5,7 @@ import chess
 import torch
 from imba_chess.data.collate import collate_jagged_batch
 from imba_chess.data.self_play_store import validate_game
+from imba_chess.eval.gumbel_search import raw_completed_q
 from imba_chess.eval.position_evaluator import _SequenceHistory
 
 
@@ -162,6 +163,13 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
         # Blended labels are never one-hot; keep the actual result per
         # supervised position so win/loss and draw diagnostics stay meaningful.
         sample["outcome_target"] = outcomes
+    if learning is not None and learning.preference_transfer:
+        if any(p is None for p in sample["actor_log_priors"]):
+            raise ValueError("preference transfer requires saved actor priors")
+        sample["completed_q"] = [
+            raw_completed_q(t["root_value"], t["root_log_priors"], t["visits"], t["qvalues"])
+            for t in game["targets"]
+        ]
     sample.update(policy_weights(game["targets"], learning=learning))
     if learning is not None and learning.auxiliary_value_weight > 0:
         if isinstance(learning.auxiliary_value_lambda, tuple):
@@ -208,6 +216,13 @@ def collate_self_play(samples):
     batch["legal_ids"] = torch.tensor(
         [row + [0] * (width - len(row)) for row in legal], dtype=torch.long
     )
+    if any("completed_q" in s for s in samples):
+        if not all("completed_q" in s for s in samples):
+            raise ValueError("mixed preference transfer targets")
+        batch["completed_q"] = torch.tensor(
+            [row + [0.] * (width - len(row)) for s in samples for row in s["completed_q"]],
+            dtype=torch.float32,
+        )
     batch["policy"] = torch.tensor(
         [row + [0.0] * (width - len(row)) for row in policies], dtype=torch.float32
     )

@@ -28,6 +28,20 @@ def self_play_loss(output, batch, *, value_weight=1.0, auxiliary_value_weight=1.
         weighted_policy_loss = (weights * per_position_ce).sum() / torch.where(
             denominator > 0, denominator, torch.ones_like(denominator)
         )
+    preference_metrics = {}
+    if "completed_q" in batch:
+        # Preference Transfer V1. Only the student distribution receives gradients.
+        actor = batch["actor_log_priors"].to(logits.device).float().detach()
+        log_p = F.log_softmax(actor.masked_fill(~mask, -torch.inf), -1).masked_fill(~mask, 0.)
+        q_values = batch["completed_q"].to(logits.device).float().detach()
+        student = log_probs.exp() * mask
+        actor_probs = log_p.exp() * mask
+        gain = ((student - actor_probs) * q_values).sum(-1)
+        anchor = (student * (log_probs - log_p)).sum(-1)
+        gain = (gain * has_policy).sum() / policy_count
+        anchor = (anchor * has_policy).sum() / policy_count
+        weighted_policy_loss = 0.5 * (policy_loss + anchor - 10.0 * gain)
+        preference_metrics = dict(policy_expected_gain=gain, policy_anchor_kl=anchor)
     value_logits = output["value_logits"].index_select(0, indices).float()
     wdl = batch["value_target"].to(logits.device).index_select(0, indices).float()
     value_log_probs = F.log_softmax(value_logits, -1)
@@ -90,6 +104,7 @@ def self_play_loss(output, batch, *, value_weight=1.0, auxiliary_value_weight=1.
     return dict(
         loss=loss,
         **auxiliary_metrics,
+        **preference_metrics,
         weighted_policy_loss=weighted_policy_loss,
         **batch.get("policy_weight_metrics", {}),
         policy_loss=policy_loss,

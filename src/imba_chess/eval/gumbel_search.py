@@ -101,8 +101,8 @@ def softmax(logits):
     return [x / total for x in weights]
 
 
-def completed_q(value, priors, visits, qvalues, config: GumbelConfig, prior_probs=None):
-    """Python mirror of the native completed-Q transform (used for policy targets)."""
+def raw_completed_q(value, priors, visits, qvalues, prior_probs=None):
+    """Fill unseen actions with the mixed root estimate in W-L units."""
     probs = (
         [max(x, 1.1754943508222875e-38) for x in softmax(priors)]
         if prior_probs is None
@@ -118,7 +118,12 @@ def completed_q(value, priors, visits, qvalues, config: GumbelConfig, prior_prob
     )
     count = sum(visits)
     mixed = (value + count * weighted) / (count + 1)
-    values = [q if n else mixed for q, n in zip(qvalues, visits)]
+    return [q if n else mixed for q, n in zip(qvalues, visits)]
+
+
+def completed_q(value, priors, visits, qvalues, config: GumbelConfig, prior_probs=None):
+    """Python mirror of the native completed-Q transform (used for policy targets)."""
+    values = raw_completed_q(value, priors, visits, qvalues, prior_probs)
     top = max(visits)
     if config.visit_cap:
         top = min(top, config.visit_cap)
