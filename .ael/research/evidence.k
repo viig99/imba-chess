@@ -81,23 +81,23 @@ ext.ResearchObservation("square768_policy_objectives") {
 ext.ResearchObservation("preference_golden_transfer") {
     title = "Preference V1 golden transfer"
     statement = "Preference V1 improves the full-distribution golden move score with a smaller gain after temperature matching."
-    description = "EMA 1301 versus 1251 on 3520 positions from 704 source games gained 2.409 percentage points [2.252, 2.565] in full-distribution score and 0.594 [0.497, 0.687] beyond the temperature control. Top move gained 0.142 points [-0.110, 0.383]."
+    description = "Against EMA 1251 on the same 3520 positions from 704 games, the full-distribution gain reached 2.256 percentage points at 1276. The next 25 iterations added 0.153 points. EMA 1301 versus 1251 gained 2.409 percentage points [2.252, 2.565] in full-distribution score and 0.594 [0.497, 0.687] beyond the temperature control. Top move gained 0.142 points [-0.110, 0.383]."
     unit = "percentage points"
     scope = [ref.component("training").operation("learn_from_replay"), ref.component("evaluation").operation("score_golden_position")]
     observed_on = "2026-12-17"
-    evidence = [".ael/evidence/preference-v1-001301-golden.json"]
-    limitation = "The top-move interval crosses zero and the observed gain does not establish playing strength."
+    evidence = [".ael/evidence/preference-v1-001276-golden.json", ".ael/evidence/preference-v1-001301-golden.json"]
+    limitation = "The 1301 top-move interval crosses zero. The slowdown began before the auxiliary losses were disabled. This trajectory cannot establish playing strength or the cause of the slowdown."
 }
 
 ext.ResearchObservation("preference_v2_value_probe") {
     title = "Preference V2 value probe"
-    statement = "Removing auxiliary TD improves value fit modestly while the tested relative sibling loss harms clear comparisons."
-    description = "Two seeds and 96 matched updates support the implemented main-only V2 change. Relative sibling loss improved overall gap error by 2.992 percentage points but degraded clear-gap error by 9.686 and absolute value fit by 15.571 points. See the main-WDL decision for the control without relative loss."
+    statement = "Removing the three auxiliary losses had little effect. Adding relative loss reduced average gap error while increasing error on clearly separated moves."
+    description = "After 96 matched updates on two replay samples, replacing the three auxiliary losses with relative loss (ema.both000_vs_v1) reduced average gap error by 0.02992 percentage points, increased clear-pair gap error by 0.09686 and increased absolute position error by 0.15571. Holding the main-only setup fixed and adding relative loss (ema.relative_added_no_aux) gave corresponding changes of −0.02969, +0.09904 and +0.15911 in error. The main-WDL decision reports the separate removal-only comparison."
     unit = "percentage points"
     scope = [ref.component("training").config("auxiliary_value_weight"), ref.component("training").operation("learn_from_replay")]
     observed_on = "2026-12-17"
     evidence = [".ael/evidence/preference-v2-objective-probe.json"]
-    limitation = "This offline probe leaves the V2 match outcome and the status or results of any V3 recipe open."
+    limitation = "Near-ties account for 2264 of 3500 pairs. For the 1236 clear pairs, the starting policy's leading two moves differ by at least five Stockfish expected-score points out of 100. Gap error measures the magnitude of the prediction error and does not directly measure ordering accuracy or playing strength."
 }
 
 ext.ResearchObservation("preference_v2_first_milestone") {

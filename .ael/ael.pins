@@ -352,6 +352,11 @@
           "signature_hash": "640145c7cf6734673fe81082c9cb8c601dbfc6a0cb0cabe54b15b8f507f5741b",
           "body_hash": "1513732ab54481e177ac8ef5da06815ab7daca7b2cb027303e316aa5d9067abf"
         },
+        "tests::test_preference_v2::test_paired_bootstrap_uses_equal_training_seed_weights": {
+          "file": "tests/test_preference_v2.py",
+          "signature_hash": "2a56c2d9f58316a1aa619c1ca492eba00ee402ab7bc46d82d22b558b400202e0",
+          "body_hash": "b051db30a958c51aad61b088a85c1efa09f495787a153c3dbe96a00ba679a809"
+        },
         "tests::test_square768::test_transfer_game_boundaries_and_switch_counts": {
           "file": "tests/test_square768.py",
           "signature_hash": "241716bc768ef973c0092d8966617fdc8e926a16c2d550ad1ed39c3b13169200",

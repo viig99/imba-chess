@@ -19,7 +19,7 @@ ext.ResearchPriorities("research_focus") {
     low_confidence = [
         "Search-to-model transfer. Better teacher decisions can produce small offline changes and fail to carry through future EMA checkpoints or match play.",
         "Policy loss. Temperature explains most of one distribution-CE gap, and pure pair fitting can lose more good moves than it corrects. The actor-relative Preference objective remains a candidate.",
-        "Value loss. Main-only WDL has modest offline evidence, while its first online golden milestone worsened absolute value error. The right terminal/search mixture, role of auxiliary TD and calibrated relative sibling learning remain unresolved.",
+        "Value loss. Removing the auxiliary losses barely changed the offline scores. Absolute position error rose at the first online milestone, which cannot isolate the effect of that change. The right terminal/search mixture, role of auxiliary TD and calibrated relative sibling learning remain unresolved.",
     ]
     focus_order = [
         "1. Measure transfer end to end. Track held-out search corrections from frozen teacher through raw learner and EMA, after subsequent updates, then use matched checkpoint games and the standard SF2600 match to assess strength.",
@@ -46,11 +46,11 @@ ext.ResearchPriorities("research_focus") {
 ael.Operation(ref.component("tooling"), "probe_transfer") {
     title = "Probe search transfer"
     statement = "Runs controlled replay comparisons to isolate changes in policy ranking, absolute WDL and sibling value ordering."
-    description = "Freeze actor, replay split and source-game grouping. Compare matched runs at the same exposure and optimizer state. Use temperature-calibrated controls and track both corrected and lost moves. Sample independently evaluated high-support siblings and preserve mover perspective when comparing their child WDL. The objective probe supplies diagnostics for the next matched strength test."
+    description = "Freeze actor, replay split and source-game grouping. Compare matched runs at the same exposure and optimizer state. Use temperature-calibrated controls and track both corrected and lost moves. The V2 value probe trains on pairs with at least 16 visits per move. It evaluates the starting learner's two most probable legal moves using independent Stockfish scores, preserving mover perspective for child WDL. Average paired differences over seeds and resample whole games. The V2 probe report already expresses score changes in percentage points. Golden checkpoint reports store score changes as fractions, so multiply those by 100 once."
     effects = ["io", "blocking"]
 }
 impl.Bind(ref.component("tooling").operation("probe_transfer")) {
     code = [impl.file("scripts/square768_transfer.py"), impl.file("scripts/preference_v2.py"), impl.file("scripts/preference_v2_report.py")]
-    verified_by = [impl.symbol("test_transfer_game_boundaries_and_switch_counts"), impl.symbol("test_independent_siblings"), impl.symbol("test_opponent_sign_and_frozen_labels"), impl.symbol("test_gradient_routing")]
+    verified_by = [impl.symbol("test_transfer_game_boundaries_and_switch_counts"), impl.symbol("test_independent_siblings"), impl.symbol("test_opponent_sign_and_frozen_labels"), impl.symbol("test_gradient_routing"), impl.symbol("test_paired_bootstrap_uses_equal_training_seed_weights")]
     unverified = [impl.Gap {reason = "Short and offline probes do not validate transfer over subsequent training updates or against the primary SF2600 protocol."}]
 }

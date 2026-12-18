@@ -70,8 +70,8 @@ ael.Decision("preference_transfer_policy") {
 ael.Decision("preference_v2_main_wdl") {
     title = "Main WDL only"
     statement = "Preference V2 trains main WDL and preserves the policy objective, replay stream and active optimizer history."
-    rationale = "In the Dec 17 two-seed 96-update comparison, main-only improved EMA value error by 0.340 percentage points [0.171, 0.509] and clear sibling-gap error by 0.217 points [0.052, 0.384] versus all-aux V1. Absolute policy was +0.047 points [-0.005, 0.100]. The offline comparison supports a conservative continuation and leaves match strength open."
-    rejected_alternatives = {relative_sibling_loss = "Improved near-tie errors in the probe but worsened clear-gap error and value calibration. The current campaign does not enable this loss."}
+    rationale = "Removing the three auxiliary losses simplifies training with little measured change. In the Dec 17 replay probe (two seeds, 96 updates, ema.main000_vs_v1), position error fell by 0.00340 percentage points [0.00171, 0.00509] and clear-pair gap error fell by 0.00217 [0.00052, 0.00384]. The full-distribution move score changed by +0.00047 [-0.00005, 0.00100]. The intervals resample games conditional on these seeds. This comparison leaves long-run strength and the role of auxiliary losses during pretraining open."
+    rejected_alternatives = {relative_sibling_loss = "The tested relative loss reduced near-tie errors but increased clear-pair gap error and absolute position error even at one tenth of the original weight. Keep it disabled in this continuation."}
     governs = [ref.component("training").config("auxiliary_value_weight"), ref.component("tooling").operation("fork_preference_v2")]
 }
 
