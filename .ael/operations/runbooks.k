@@ -39,14 +39,6 @@ impl.Bind(ref.flow("restore_self_play")) {
     ]
 }
 
-ael.Operation(ref.component("tooling"), "sync_gpu_workspace") {
-    title = "Sync GPU workspace"
-    statement = "Syncs source to the remote GPU host and pulls a limited set of published monitoring artifacts."
-    description = "From the repository root, use bash sync_remote.sh push to sync source or pull-self-play for the default remote run under artifacts/self_play. REMOTE and REMOTE_DIR select the host and checkout. Push respects ignore rules and uploads no datasets or checkpoints. Pull can prune older synced local checkpoints in the destination. Copy custom Preference run directories, including replay and stream, separately for full recovery. Setup's printed v4 command is a legacy entry point."
-    effects = ["io", "blocking"]
-}
-impl.Bind(ref.component("tooling").operation("sync_gpu_workspace")) {code = [impl.file("sync_remote.sh")]}
-
 ael.Operation(ref.component("tooling"), "benchmark_collection") {
     title = "Benchmark collection throughput"
     statement = "Measures usable completed positions per wall hour under a matched checkpoint, search recipe and opening stream."

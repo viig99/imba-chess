@@ -210,5 +210,4 @@ artifacts/
 logs.txt
 VALUE_SEARCH_CONVERSATION.md
 .claude/
-sync_remote.sh
 .superpowers/
