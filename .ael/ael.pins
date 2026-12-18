@@ -1,0 +1,511 @@
+{
+  "entities": {
+    "invariant.canonical_square_vocab": {
+      "verifier_symbols": {
+        "tests::test_square768::test_square768_handoff": {
+          "file": "tests/test_square768.py",
+          "signature_hash": "254a0c88fcf8f2662d650441a49423082f79a1846a0720965fb6e1bbcf2af84e",
+          "body_hash": "bae09ada1c8633aebfb812c7c5a10794e2c3613a521790481aa407583513671b"
+        }
+      }
+    },
+    "invariant.clean_soft_targets": {
+      "verifier_symbols": {
+        "tests::test_gumbel_search::test_noise_not_added_to_target": {
+          "file": "tests/test_gumbel_search.py",
+          "signature_hash": "05b7ecb650a239f074f3b38fc70665d4c9c846a25c829f2bc358f7d49bde9743",
+          "body_hash": "6c51857ea3bd5a13d789539bd7c61f4319634c91cd44dcb6c6d2562176511ea2"
+        }
+      }
+    },
+    "invariant.disable_auxiliary_wdl": {
+      "verifier_symbols": {
+        "tests::test_auxiliary_value::test_auxiliary_cross_entropy_hand_calculation": {
+          "file": "tests/test_auxiliary_value.py",
+          "signature_hash": "d4af1aee966bda2fbdea980a0df983de5db4f2b8cceb0159164356a6006724cf",
+          "body_hash": "fc4c882ed6c13d719f8e9e43052e8f5d7022eab92ee764edb7ae7e16a14d158f"
+        },
+        "tests::test_preference_campaign::test_main_only_migration_preserves_moments_by_parameter": {
+          "file": "tests/test_preference_campaign.py",
+          "signature_hash": "ded73217133a00fe6acdfdcb5763487d6031af48a43fe73b29561a8c885fc237",
+          "body_hash": "e8bc8c6d17e74f30947a17d426b7b9a730b7aa9aafa4a2f8d824ac0919f7a9fc"
+        }
+      }
+    },
+    "invariant.exact_golden_labels": {
+      "verifier_symbols": {
+        "tests::test_golden::test_analysis_does_not_keep_stale_bound_flags": {
+          "file": "tests/test_golden.py",
+          "signature_hash": "fa14121e11c21526976aa9a78e71a4363ade2b20f2d34429ab391a1c848bcd39",
+          "body_hash": "c34626c39907503cdeb347a73f26553a614a408596ced82dbf1711e4dc7aa82f"
+        },
+        "tests::test_golden::test_native_wdl_perspective_and_bound_rejection": {
+          "file": "tests/test_golden.py",
+          "signature_hash": "f067c6be84e679f73ff975828a86c908cf2caf997e5750db9ac3d4bc1c8a4933",
+          "body_hash": "55875f657be16ff7ae8c0a945fcfc26b08a31eaee07ac50a376ad9a397d76b83"
+        }
+      }
+    },
+    "invariant.fast_plies_value_only": {
+      "verifier_symbols": {
+        "tests::test_self_play::test_playout_cap_decided_games_use_the_fast_search_without_policy_targets": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "27c0e4e4311af99d1b4c36e378c2fb984268411631c8e6ff15676c12b1cf9832",
+          "body_hash": "e9b7e43b9bb2efcc9ce2b88609734676f2bd967f664c53be46af54a44d68a7ab"
+        }
+      }
+    },
+    "invariant.search_root_perspective": {
+      "verifier_symbols": {
+        "tests::test_gumbel_search::test_depth_reuse_and_signs": {
+          "file": "tests/test_gumbel_search.py",
+          "signature_hash": "56de53f555b34d06b6f6700503d6cdd886d4507f8bded4607c5bdc8fbfdb3adf",
+          "body_hash": "8d978e27a91de0b9f320b3862af9414c63f94b3d7b141a5ca9aaaf1a438501af"
+        },
+        "tests::test_search_wdl_measurement::test_terminal_leaf_flips_from_opponent_loss_to_root_win": {
+          "file": "tests/test_search_wdl_measurement.py",
+          "signature_hash": "446b182b612607b76a6dbeae259455366ca3efedefcdd8e7802acb45c909df57",
+          "body_hash": "ccb359aae3807f1b2b2f7f9f04f7ab38747ae73a1894538cee011bfd158d6ec9"
+        }
+      }
+    },
+    "interface.root_search_result": {
+      "signatures": {
+        "src::imba_chess::eval::gumbel_search::GumbelResult": {
+          "file": "src/imba_chess/eval/gumbel_search.py",
+          "signature_hash": "7e991ae44546b13c09e5a21bf1a7044f4e26892a49ea5195f28f13138b932590"
+        }
+      }
+    },
+    "state.data::replay": {
+      "signatures": {
+        "src::imba_chess::data::self_play_store::SelfPlayStore": {
+          "file": "src/imba_chess/data/self_play_store.py",
+          "signature_hash": "61ece452d5c9a649710e13ee7c7a741424b2d4e26e7c68c202f17c97deab3a47"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_self_play::test_garbage_collection_forgets_deleted_shards_but_keeps_pinned": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "fca0546973711f58727f09775456236127e39a39e738588515d40d01d5df2b19",
+          "body_hash": "ad8352ebd70b1d69a97928d82f8a495b56a500e8b68c576a5b72492b30e6f6b4"
+        },
+        "tests::test_self_play::test_read_only_replay_preserves_published_snapshot": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "b8f293932ebe834a0d78fb097940c2c46227b78d836a7353eac0594c473d58d9",
+          "body_hash": "cdef9ac7286071a330ef0c6b5d4627af76f2be997360bd7f80bda3ae0a813e36"
+        },
+        "tests::test_self_play::test_replay_recovery_dedup_eviction": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "51a6d0dac837dd41c8f2bb0644779507cf93214bae7af4efaadcc8fbfe18a08f",
+          "body_hash": "59f4bd0b4a7e143f213a050f71e0fb455d77a83fe9b06f52bcf8f3e40666afaf"
+        }
+      }
+    },
+    "state.training::learner_checkpoint": {
+      "signatures": {
+        "src::imba_chess::self_play::trainer::Stage2Trainer::checkpoint": {
+          "file": "src/imba_chess/self_play/trainer.py",
+          "signature_hash": "9b2c2d50aaf682631fe5f81b8481d3b624967b2bb7b8f6b7135defe264630e6a"
+        },
+        "src::imba_chess::self_play::trainer::Stage2Trainer::resume": {
+          "file": "src/imba_chess/self_play/trainer.py",
+          "signature_hash": "0250ba617dd1f82847012cf5831e32b6f6a419f2638c3061011f62a5ae04541c"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_self_play::test_trainer_overfit_and_exact_resume": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "ee9b66bde5f97e7dd5dc7a8a44af76383fe39edffb882abf3b53cc92d6b59863",
+          "body_hash": "2437a5e996b9c6d7a6b933f52326361f18395cbad55c86ea2f29cc04395a5c01"
+        }
+      }
+    },
+    "operation.evaluation::score_golden_position": {
+      "signatures": {
+        "src::imba_chess::eval::golden::analyse_exact": {
+          "file": "src/imba_chess/eval/golden.py",
+          "signature_hash": "bdd8c511de6d53a3ad34500890417407192c4fdde34b806e04640f81a0854b44"
+        },
+        "src::imba_chess::eval::golden::score_info": {
+          "file": "src/imba_chess/eval/golden.py",
+          "signature_hash": "b1a3bcb60d4802fbc15f8d8d8852a3021b296bb2e46efa3dfe516363a5c89941"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_preference_campaign::test_temperature_control_removes_pure_scaling": {
+          "file": "tests/test_preference_campaign.py",
+          "signature_hash": "612b90cfbba8153ae2876f1b137218af60d5bb72844f0613158b02cfb78571ac",
+          "body_hash": "6076dcbe0dcfc7f10bf1dc10f8474588d784b95ab84f2546f142d198bdd4b15e"
+        }
+      }
+    },
+    "operation.inference::evaluate_search_batch": {
+      "signatures": {
+        "src::imba_chess::eval::inference_runtime::InferenceRuntime::search_batch": {
+          "file": "src/imba_chess/eval/inference_runtime.py",
+          "signature_hash": "3da3678276d7a72660c7fc472cf59eab9f9764d35f196a10f31c0db0d9e6f0b7"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference_runtime::test_leaf_cache_rejects_foreign_and_stale_owners": {
+          "file": "tests/test_inference_runtime.py",
+          "signature_hash": "0909899e74e1aa9f1e66bb36a7e3de9c16dd5df18510f12fb138da60253c2f40",
+          "body_hash": "3edbede86e7d1852af670993312db8c28952f5d6f05ea2bc578517bde2baf72d"
+        },
+        "tests::test_inference_runtime::test_shared_dispatch_preserves_search_results": {
+          "file": "tests/test_inference_runtime.py",
+          "signature_hash": "d4c6170778948176acd783cc062c0b2897bb41ab737ca8ddbee6b5572fa42b94",
+          "body_hash": "f50017312ebbef3e146a4e7b92d0906737dd0a2340476f2c86b450e700099650"
+        }
+      }
+    },
+    "operation.model::build_square_model": {
+      "signatures": {
+        "src::imba_chess::model::square_hstu::build_chess_model": {
+          "file": "src/imba_chess/model/square_hstu.py",
+          "signature_hash": "cebe01b6b5acef54e88b13567233ce4c20cc45825569b27eb6820f8e66a5797a"
+        },
+        "src::imba_chess::model::square_hstu_v2::RelativeSquareBias": {
+          "file": "src/imba_chess/model/square_hstu_v2.py",
+          "signature_hash": "dc11bfb1c9a07087485ed7960ca8ea1ded3d2161d9cb23e87cf42c660a6a37e9"
+        },
+        "src::imba_chess::model::square_hstu_v2::SquareHSTUV2::board_value_input": {
+          "file": "src/imba_chess/model/square_hstu_v2.py",
+          "signature_hash": "164801bc882064393286d123175566d5152f4f9977dc81ad8f5933c7184ba9e7"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_square768_v2::test_square768_v2": {
+          "file": "tests/test_square768_v2.py",
+          "signature_hash": "d8089e02c3b7d3de34d68e27ce7b311b22ee6e4d9556658883b50fd55fc2b116",
+          "body_hash": "2a9b241a5f09f31eed65bb5b36c81982a8b01e15a058c5f3650412a6951af3a0"
+        },
+        "tests::test_square768_v2::test_v2_tensor_search_agrees_with_grouped_decode": {
+          "file": "tests/test_square768_v2.py",
+          "signature_hash": "57b0b5eb0fd4a641d41df2280414d55d66d4c3550956e870c54d97cf035463da",
+          "body_hash": "5ca502a853dbc1dfdfc9fd3939eac61a65a01737d9ce61cf020effb9203777d5"
+        }
+      }
+    },
+    "operation.native_search::advance_tree": {
+      "signatures": {
+        "native::imba_chess_native::src::gumbel_tree::GumbelTree::finish": {
+          "file": "native/imba_chess_native/src/gumbel_tree.rs",
+          "signature_hash": "2f9e5037d1cd26d4adff87b9dfcccd2d1525c41a198e932ef7aa3515933d1323"
+        },
+        "native::imba_chess_native::src::gumbel_tree::GumbelTree::next_leaf": {
+          "file": "native/imba_chess_native/src/gumbel_tree.rs",
+          "signature_hash": "a3b03a07004a66b639388a67d53cfd4eb57cd1188fcc0e142f4d6db11a40da94"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_gumbel_mctx_audit::test_multidepth_matches_mctx": {
+          "file": "tests/test_gumbel_mctx_audit.py",
+          "signature_hash": "1fb4e0da4e98dafdf0feabac5472a1901d542f0ed4585c5486e922935a036c98",
+          "body_hash": "b3c7e7716bf0766786d9838043499a34d1f584f5362a8666bac93749358b7a07"
+        },
+        "tests::test_gumbel_search::test_mate_and_terminal_revisits": {
+          "file": "tests/test_gumbel_search.py",
+          "signature_hash": "34823f31162e49ff2b9e6580285c9a3763cd7ebe7b402e2fc9e51515e45cb29d",
+          "body_hash": "6b32d987aa7f485c82611bdb518fc9fe6bba8a3a01651e9ca0de9aec2e523cbc"
+        }
+      }
+    },
+    "operation.search::gumbel": {
+      "signatures": {
+        "src::imba_chess::eval::gumbel_search::gumbel_stepwise": {
+          "file": "src/imba_chess/eval/gumbel_search.py",
+          "signature_hash": "9030293ab348333805f9afc465fbf80925f0bec6cd9394aeab860a79b27fb045"
+        },
+        "src::imba_chess::eval::gumbel_search::policy_wdl": {
+          "file": "src/imba_chess/eval/gumbel_search.py",
+          "signature_hash": "113324a8ede868cde55a8552b5ebdd2e626db693b3e525ecb9a7f9f8f1cdc52d"
+        },
+        "src::imba_chess::eval::gumbel_search::raw_completed_q": {
+          "file": "src/imba_chess/eval/gumbel_search.py",
+          "signature_hash": "efc9bdd167be15e37c67c10e49d317695d7e00c201ca0b9c6ba5223f2ab64d12"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_gumbel_reference::test_native_search_matches_independent_reference": {
+          "file": "tests/test_gumbel_reference.py",
+          "signature_hash": "0612ff23616346edb3ef25a5161f6b6987137a72d039899bc89e6dcaac4daaef",
+          "body_hash": "ee4d22a99cf92f449ec248c05817173335bcce26f6f380a23013a7a4929d0faf"
+        },
+        "tests::test_gumbel_search::test_exact_budgets": {
+          "file": "tests/test_gumbel_search.py",
+          "signature_hash": "80d0b7b712030c3bfa2a23adca8aed207d7f10e3dd7f2529c60edeb593797a1c",
+          "body_hash": "eeb1533a6fba46d737343a7e93db65f5c076587c8b655aafeb21f4d3d7861785"
+        }
+      }
+    },
+    "operation.self_play::collect_game": {
+      "signatures": {
+        "src::imba_chess::self_play::collector::play_game": {
+          "file": "src/imba_chess/self_play/collector.py",
+          "signature_hash": "bc67dd16e51f10edee656712d67261aba4db1bcc243c5aac93206a31cf2b5432"
+        },
+        "src::imba_chess::self_play::streaming::StreamingStarts": {
+          "file": "src/imba_chess/self_play/streaming.py",
+          "signature_hash": "b4294fd3ac87911a5890b98f08d8090f25ca075d025f329a658ff59c0e4fa1b8"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_self_play::test_playout_cap_decided_games_use_the_fast_search_without_policy_targets": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "27c0e4e4311af99d1b4c36e378c2fb984268411631c8e6ff15676c12b1cf9832",
+          "body_hash": "e9b7e43b9bb2efcc9ce2b88609734676f2bd967f664c53be46af54a44d68a7ab"
+        },
+        "tests::test_self_play_streaming::test_shared_filter_cursor_resume_and_buckets": {
+          "file": "tests/test_self_play_streaming.py",
+          "signature_hash": "0339b219d1e85f46726b38293d18902894ad0fefceae69ef5dd20d149a97aab5",
+          "body_hash": "748994eb6313c2066325842de769f59d5045185fada6117bb51caa30c9452aa7"
+        }
+      }
+    },
+    "operation.self_play::paired_checkpoint_match": {
+      "signatures": {
+        "src::imba_chess::self_play::evaluation::evaluate_pair_checkpoints": {
+          "file": "src/imba_chess/self_play/evaluation.py",
+          "signature_hash": "07fad4672cf1e500e14fc5d79f01f103252e4f7c74478a84b601e67037fa383b"
+        },
+        "src::imba_chess::self_play::evaluation::paired_interval": {
+          "file": "src/imba_chess/self_play/evaluation.py",
+          "signature_hash": "1c0514a9f43a90f2fe1f3dc877470d38e3e6c4c0da7afbb3b3a3caea5e4646bc"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_self_play::test_evaluation_interruption_remains_resumable": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "91d4e44aa75ade7c44e7095f56587b3fb46984a19626b2ae11843b96db6caee8",
+          "body_hash": "3faa2a3f44e8b88a6fccc588850e2fa70d3ddd59d52a6de2266754b9ad82fe09"
+        },
+        "tests::test_self_play::test_observe_only_screen_adjudicates_permanent_limits_as_draws": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "da04b58621315ed65e7744de333e2c4ef8d59bc365dc089fe95365d69e52f79b",
+          "body_hash": "970a430339c219e61d4f5a7de2b767c0d5c0ba5b56036dd22af1b664243dd71b"
+        },
+        "tests::test_self_play::test_paired_evaluation_gates": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "d808cd6c388d13940843686834ed060c4f117a29bd6b85260b58d89d4351b5ee",
+          "body_hash": "9af637ac9b936be0ba1501e26248e6a63fddf1c7537e37ba805b0ae8689bd820"
+        }
+      }
+    },
+    "operation.self_play::rebuild_targets": {
+      "signatures": {
+        "src::imba_chess::self_play::dataset::reconstruct": {
+          "file": "src/imba_chess/self_play/dataset.py",
+          "signature_hash": "6275c672fdd32a3b353ddb082e8936a3a2a681f56959ab25aefcbab891ccf38c"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_preference_transfer::test_preference_replay_alignment": {
+          "file": "tests/test_preference_transfer.py",
+          "signature_hash": "98710031a03677a8d1aa4d223bef7f05541ff1364064d55532c707203a750059",
+          "body_hash": "825e04b143df9b03a0e6122d39107a0054fa5f60892e70f5b6f5ff4b66212c78"
+        }
+      }
+    },
+    "operation.tooling::benchmark_collection": {
+      "signatures": {
+        "scripts::bench_collection::summarize_phase": {
+          "file": "scripts/bench_collection.py",
+          "signature_hash": "332789582cfb75494501611cf7cc7ea3a1b0a79815e61cbe451946ce0e33a3fe"
+        }
+      }
+    },
+    "operation.tooling::fork_preference_v2": {
+      "signatures": {
+        "scripts::preference_campaign::drop_auxiliary_moments": {
+          "file": "scripts/preference_campaign.py",
+          "signature_hash": "08d915b5d79cd4c02578f30ce76b713837731446d2b6de865ef79830923cd3d8"
+        },
+        "scripts::preference_campaign::fork": {
+          "file": "scripts/preference_campaign.py",
+          "signature_hash": "521edf1b517935d5e618d93640471820b69b3d7fa44876eedca4556a04f4fba9"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_preference_campaign::test_main_only_migration_preserves_moments_by_parameter": {
+          "file": "tests/test_preference_campaign.py",
+          "signature_hash": "ded73217133a00fe6acdfdcb5763487d6031af48a43fe73b29561a8c885fc237",
+          "body_hash": "e8bc8c6d17e74f30947a17d426b7b9a730b7aa9aafa4a2f8d824ac0919f7a9fc"
+        }
+      }
+    },
+    "operation.tooling::probe_transfer": {
+      "verifier_symbols": {
+        "tests::test_preference_v2::test_gradient_routing": {
+          "file": "tests/test_preference_v2.py",
+          "signature_hash": "01d6c6e4e61bcac6fa33b3b51eedcc98be46b34100cac157215c36df4ded9c68",
+          "body_hash": "b409ec804afc9e7a13cd89f543475e9262e26fc86e254bd263da76ef50628d31"
+        },
+        "tests::test_preference_v2::test_independent_siblings": {
+          "file": "tests/test_preference_v2.py",
+          "signature_hash": "c2208f34de956e34089b5dda0f633b41d3e142194cc4a2c5bda856fb02dc7e12",
+          "body_hash": "dbe01fb59489fcece61c6368a443713a599971374a9713a2403c5edcea4a1acb"
+        },
+        "tests::test_preference_v2::test_opponent_sign_and_frozen_labels": {
+          "file": "tests/test_preference_v2.py",
+          "signature_hash": "640145c7cf6734673fe81082c9cb8c601dbfc6a0cb0cabe54b15b8f507f5741b",
+          "body_hash": "1513732ab54481e177ac8ef5da06815ab7daca7b2cb027303e316aa5d9067abf"
+        },
+        "tests::test_square768::test_transfer_game_boundaries_and_switch_counts": {
+          "file": "tests/test_square768.py",
+          "signature_hash": "241716bc768ef973c0092d8966617fdc8e926a16c2d550ad1ed39c3b13169200",
+          "body_hash": "20e768961c0b735a2da4c8bca7cecc76d8b139284d27886c0b9fb9378a8a5808"
+        }
+      }
+    },
+    "operation.tooling::run_stage_two": {
+      "signatures": {
+        "scripts::run_self_play::main": {
+          "file": "scripts/run_self_play.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_self_play::test_runner_resumes_a_crash_before_the_first_full_save": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "ebdcfb28c7a9a589ad8cf2d20939042cc4b8d8a0304fe25f4890efe7c247ff0b",
+          "body_hash": "7ca567b4b6e61f8f4305f286902aac8e7338d44d5f3bbb5da9a98085a8d25061"
+        }
+      }
+    },
+    "operation.tooling::sf2600_match": {
+      "signatures": {
+        "scripts::eval_vs_stockfish::_play_game": {
+          "file": "scripts/eval_vs_stockfish.py",
+          "signature_hash": "e93a807e6a7b36acca1cc41de899033488f092d496b0ea03e87018b9fa9fbf76"
+        },
+        "scripts::eval_vs_stockfish::_run_segment": {
+          "file": "scripts/eval_vs_stockfish.py",
+          "signature_hash": "7e46edef9df052ad3f02be26a330712f1800e3bf3429e0e52edb5545cf642f2b"
+        },
+        "scripts::run_stockfish_eval::eval_arguments": {
+          "file": "scripts/run_stockfish_eval.py",
+          "signature_hash": "ab09a175c33e980f3a155022bdad525e89df7c547beda7cd2590a1e035edce0b"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_eval_vs_stockfish::test_run_segment_scheduler_engine_exception_aborts_run": {
+          "file": "tests/test_eval_vs_stockfish.py",
+          "signature_hash": "a189d0904b4fa5b03861714ca7a5663d0ef61dc7070a23402982895311340cd7",
+          "body_hash": "a2145090f144b34053e9fd937dea5b9f153d638d4317e4c3afa4fccdce615cf1"
+        },
+        "tests::test_eval_vs_stockfish::test_run_segment_scheduler_g1_aggregates_alternates_colors_and_reuses_engine": {
+          "file": "tests/test_eval_vs_stockfish.py",
+          "signature_hash": "7f378b412bfa48f46a786a010380426654054a7d437a62de827cef4a9c6e6f1c",
+          "body_hash": "1cabd10e7bc1425112db9d5da54cb02fdcd592ef210e107811be9f6fd3eb4ddc"
+        },
+        "tests::test_run_stockfish_eval::test_runner_rejects_batches_from_old_runtime": {
+          "file": "tests/test_run_stockfish_eval.py",
+          "signature_hash": "bf62815b4c1aaab18d39802e9178927643201bb0f9a62623cc07802e9a8612fe",
+          "body_hash": "d0234b4eb7202bc436e72230a2916fbd918bb235950492545e5c34d54637d2d2"
+        },
+        "tests::test_run_stockfish_eval::test_runner_rejects_changed_search_file_on_resume": {
+          "file": "tests/test_run_stockfish_eval.py",
+          "signature_hash": "c1d372eb614fce759b2c44dd5165b9b7bcdb6b0bc0f9aaca265780304364f9bc",
+          "body_hash": "217c589fbd8b0485143e5d3f2654423873c52e1ca57922fedca917da8e705d49"
+        },
+        "tests::test_run_stockfish_eval::test_runner_resumes_real_ladder_results": {
+          "file": "tests/test_run_stockfish_eval.py",
+          "signature_hash": "8a11468b32e93e8400666d045aa247042351c9d701cf4554cbfcd6821ecacd58",
+          "body_hash": "38e91f37b5f44f94ef72060a2a382a4889449c92e8b30e7cb346e01377b3ada9"
+        }
+      }
+    },
+    "operation.tooling::supervised_pretraining": {
+      "signatures": {
+        "scripts::train::main": {
+          "file": "scripts/train.py",
+          "signature_hash": "f54ed1e45a7504f1f7a140a8150da1c7f6866f44ce2dedeae03a222174df2719"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_collate::test_collate_jagged_batch_shapes_and_offsets": {
+          "file": "tests/test_collate.py",
+          "signature_hash": "7f2e7f895b531b01392c34a264c0af7bc40244cb9b46bdb99a01cc0dad4161c0",
+          "body_hash": "a456510cbbc590ad3a115ab69b13c3dd59d7b3c72757c306582b9cd7a54968d5"
+        },
+        "tests::test_event_builder::test_event_builder_builds_bos_plus_plies": {
+          "file": "tests/test_event_builder.py",
+          "signature_hash": "37ecc340b2bf8ee4e1bbabb6df968eb6f6405ab63013abbd53868f17dec5661b",
+          "body_hash": "da49d2f8eb531201031ae77d374eff47b54ba02d5597fafb7234ebbc2fb2900c"
+        },
+        "tests::test_event_builder::test_event_builder_masks_value_target_without_evals": {
+          "file": "tests/test_event_builder.py",
+          "signature_hash": "26613fe8b8f56955ac5e4588f30aa5e988f6c417a7d8b7c5e7a94943c74b9b01",
+          "body_hash": "ff1317dbb1a1632d407bab128481475a59102fe24029765aa266a6dab12b694c"
+        }
+      }
+    },
+    "operation.training::learn_from_replay": {
+      "signatures": {
+        "src::imba_chess::self_play::losses::self_play_loss": {
+          "file": "src/imba_chess/self_play/losses.py",
+          "signature_hash": "3a6d24aee619dd781d16e9ffb51fc3eadffc5b47ec0ac13b8b1f1805642da2cd"
+        },
+        "src::imba_chess::self_play::trainer::Stage2Trainer::begin_phase": {
+          "file": "src/imba_chess/self_play/trainer.py",
+          "signature_hash": "0bea3d2fe0071041a587b381f61fa4ce2bf985b1deebdb159efaee2ec7970b7d"
+        },
+        "src::imba_chess::self_play::trainer::Stage2Trainer::train": {
+          "file": "src/imba_chess/self_play/trainer.py",
+          "signature_hash": "fe8365960bb87afd53f1358c63d37b1db90f0ace6a48ac8ae270445d70d8837f"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_preference_transfer::test_preference_loss": {
+          "file": "tests/test_preference_transfer.py",
+          "signature_hash": "b30dfee27e3aaea48e7e711a91d88b3a84351516dc047f364694da800e68e019",
+          "body_hash": "0ee963a158ea409a3289847b3d0fd2c3aaa08d84a31dfe32985b3f11795720a9"
+        },
+        "tests::test_self_play::test_trainer_overfit_and_exact_resume": {
+          "file": "tests/test_self_play.py",
+          "signature_hash": "ee9b66bde5f97e7dd5dc7a8a44af76383fe39edffb882abf3b53cc92d6b59863",
+          "body_hash": "2437a5e996b9c6d7a6b933f52326361f18395cbad55c86ea2f29cc04395a5c01"
+        }
+      }
+    },
+    "flow.preference_campaign": {
+      "signatures": {
+        "scripts::preference_campaign::campaign": {
+          "file": "scripts/preference_campaign.py",
+          "signature_hash": "ef9b9d35abd9b960c6018e830a7d63ad63aa6aae4876764b92052a796f03bdc4"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_preference_campaign::test_campaign_resumes_and_evaluates_before_advancing": {
+          "file": "tests/test_preference_campaign.py",
+          "signature_hash": "9f7da6e3b346c2759f5b774fe07092c2716b0b61ba036bfc0bfff2ac15cdfeda",
+          "body_hash": "f06cade8c2792c623aacd0ca7571042639c81995480ba7eb2ac217a11230b2ef"
+        }
+      }
+    },
+    "flow.restore_self_play": {
+      "verifier_symbols": {
+        "tests::test_self_play_streaming::test_continuation_takes_the_furthest_parent_and_rejects_other_corpora": {
+          "file": "tests/test_self_play_streaming.py",
+          "signature_hash": "e1890241ed5283155ab7b1bcb42ab714665eef168ce44d994cb17aaddb8e27ca",
+          "body_hash": "4897e5445e0c9f137f26c37958693a86a13f8b39a6611764b597b58f2c105216"
+        },
+        "tests::test_self_play_streaming::test_real_producer_restart_preserves_next_block": {
+          "file": "tests/test_self_play_streaming.py",
+          "signature_hash": "6d58f4c8bd4248a0b3ed69137904d66f0fd9beb41a55a286262b055bd99fe479",
+          "body_hash": "a99d0efde9739e1924cac045345635b7c219759368eec32e2d8dec29fe2071c0"
+        }
+      }
+    },
+    "config.training::auxiliary_value_weight": {
+      "signatures": {
+        "src::imba_chess::self_play::trainer::Stage2Trainer": {
+          "file": "src/imba_chess/self_play/trainer.py",
+          "signature_hash": "6b70e4b078a4ea9a594e97829657488df308935d3f4739c8eb74490c1dcb72ed"
+        }
+      }
+    }
+  }
+}

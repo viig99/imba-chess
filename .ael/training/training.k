@@ -1,0 +1,87 @@
+import ael
+import ael.impl
+import ael.ref
+
+ael.Operation(ref.component("tooling"), "supervised_pretraining") {
+    title = "Pretrain chess models"
+    statement = "Fits the policy to next moves and trains value on available engine labels from streamed Lichess games."
+    description = "Use packed causal game events and fixed validation for comparison. BOS uses target -100. Engine value labels are masked when missing. The V2 run used config/imba_chess_square768_v2.toml and the explicit --plateau option. That option keeps the best policy-CE checkpoint and persists validation patience."
+    effects = ["io", "blocking"]
+}
+impl.Bind(ref.component("tooling").operation("supervised_pretraining")) {
+    code = [impl.symbol("main", file="scripts/train.py"), impl.file("config/imba_chess_square768_v2.toml")]
+    verified_by = [impl.symbol("test_event_builder_builds_bos_plus_plies"), impl.symbol("test_event_builder_masks_value_target_without_evals"), impl.symbol("test_collate_jagged_batch_shapes_and_offsets")]
+}
+
+ael.State(ref.component("training"), "learner_checkpoint") {
+    title = "Learner checkpoint"
+    statement = "Each full checkpoint records learner weights, EMA, optimizer, progress and replay references for an exact saved-state restart."
+    form = "store"
+    persistence = "disk"
+}
+impl.Bind(ref.component("training").state("learner_checkpoint")) {
+    code = [impl.symbol("Stage2Trainer::checkpoint"), impl.symbol("Stage2Trainer::resume")]
+    verified_by = [impl.symbol("test_trainer_overfit_and_exact_resume")]
+}
+
+ael.Operation(ref.component("training"), "learn_from_replay") {
+    title = "Learn from replay"
+    statement = "Updates the network from replay targets and writes the optimizer and EMA alongside the learner checkpoint."
+    description = "Active Preference V2 uses LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
+    calls = [ref.component("self_play").operation("rebuild_targets")]
+    writes = [ref.component("training").state("learner_checkpoint")]
+    preserves = [ref.invariant("disable_auxiliary_wdl")]
+}
+impl.Bind(ref.component("training").operation("learn_from_replay")) {
+    code = [impl.symbol("Stage2Trainer::begin_phase"), impl.symbol("Stage2Trainer::train"), impl.symbol("self_play_loss")]
+    verified_by = [impl.symbol("test_preference_loss"), impl.symbol("test_trainer_overfit_and_exact_resume")]
+}
+
+ael.Config(ref.component("training"), "auxiliary_value_weight") {
+    title = "Auxiliary value weight"
+    statement = "The auxiliary value weight controls whether auxiliary WDL contributes to the learner's total loss."
+    description = "Preference V2 sets this to zero. Its checkpoint format retains the existing Aux3 head weights."
+}
+impl.Bind(ref.component("training").config("auxiliary_value_weight")) {
+    code = [impl.file("config/self_play_preference_v2.toml"), impl.symbol("Stage2Trainer")]
+}
+
+ael.Operation(ref.component("tooling"), "fork_preference_v2") {
+    title = "Fork Preference V2"
+    statement = "Copies the paused V1 lineage and removes optimizer moments only for the frozen auxiliary head."
+    description = "Verifies source iteration, phase, config and checkpoint agreement under the campaign lock. Copies stream and replay, rewrites destination checkpoint paths, and publishes the fork only after its state and checkpoint are ready."
+    errors = {source_changed = "Reject a mismatched or active source run and reject config drift beyond auxiliary weight."}
+    effects = ["io", "blocking"]
+}
+impl.Bind(ref.component("tooling").operation("fork_preference_v2")) {
+    code = [impl.symbol("fork", file="scripts/preference_campaign.py"), impl.symbol("drop_auxiliary_moments"), impl.file("config/self_play_preference_v2.toml")]
+    verified_by = [impl.symbol("test_main_only_migration_preserves_moments_by_parameter")]
+    unverified = [impl.Gap {reason = "The optimizer migration unit test checks moment selection and order, with full-run strength left to campaign matches."}]
+}
+
+ael.Decision("preference_transfer_policy") {
+    title = "Actor-relative policy objective"
+    statement = "Preference Transfer blends search-policy distillation with a conservative improvement term on eligible legal moves."
+    description = "For generating actor p, learner q, search policy T and raw completed Q on the win-minus-loss scale, use 0.5 CE(T,q) + 0.5 [KL(q || p) - 10 sum((q-p) Q)]. Detach actor priors, fill unvisited Q from the same mixed estimate as Gumbel and disable surprise weighting for this recipe."
+    rationale = "The sampled search comparisons identify supported corrections, while policy-only pair fitting and unrestricted confidence changes can degrade other positions. The combined objective keeps the search distribution and anchors policy movement to the generating actor."
+    governs = [ref.component("training").operation("learn_from_replay"), ref.component("self_play").operation("rebuild_targets")]
+}
+
+ael.Decision("preference_v2_main_wdl") {
+    title = "Main WDL only"
+    statement = "Preference V2 trains main WDL and preserves the policy objective, replay stream and active optimizer history."
+    rationale = "In the Dec 17 two-seed 96-update comparison, main-only improved EMA value error by 0.340 percentage points [0.171, 0.509] and clear sibling-gap error by 0.217 points [0.052, 0.384] versus all-aux V1. Absolute policy was +0.047 points [-0.005, 0.100]. The offline comparison supports a conservative continuation and leaves match strength open."
+    rejected_alternatives = {relative_sibling_loss = "Improved near-tie errors in the probe but worsened clear-gap error and value calibration. The current campaign does not enable this loss."}
+    governs = [ref.component("training").config("auxiliary_value_weight"), ref.component("tooling").operation("fork_preference_v2")]
+}
+
+ael.Invariant("disable_auxiliary_wdl") {
+    title = "Auxiliary WDL disabled"
+    statement = "At zero auxiliary weight, the learner skips auxiliary WDL loss and freezes any existing auxiliary head."
+    scope = [ref.component("training").operation("learn_from_replay")]
+    when = [ael.ConfigGate {config = ref.component("training").config("auxiliary_value_weight"), any_of = ["0"]}]
+}
+impl.Bind(ref.invariant("disable_auxiliary_wdl")) {
+    verified_by = [impl.symbol("test_auxiliary_cross_entropy_hand_calculation"), impl.symbol("test_main_only_migration_preserves_moments_by_parameter")]
+    unverified = [impl.Gap {reason = "The migration test manually freezes its fixture head. Direct coverage of the learner keeping that head unchanged through a training step and resume remains open."}]
+}

@@ -1,0 +1,1 @@
+{"absolute": [0.024088, 0.022522, 0.025653], "baseline": 1251, "games": 704, "inverse_temperature": 1.4614085571374744, "iteration": 1301, "positions": 3520, "residual": [0.005938, 0.004968, 0.006871], "top1": [0.001424, -0.001097, 0.003832], "value_error_reduction": [-0.00075, -0.001775, 0.000318]}

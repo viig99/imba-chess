@@ -1,0 +1,388 @@
+{
+  "raw": {
+    "info": {
+      "n": 39410,
+      "games": 618,
+      "fix": 4893,
+      "keep": 5785,
+      "matched": 7088
+    },
+    "arms": {
+      "weighted": {
+        "agreement": -102.0,
+        "search_ce": -0.0014371,
+        "drift": 0.0046682,
+        "value_ce": -0.0042489,
+        "terminal_ce": -0.0038257,
+        "corrections": 135.0,
+        "lost": 128.0,
+        "selectivity": 0.0062881,
+        "net_by_seed": [
+          -82.0,
+          -122.0
+        ]
+      },
+      "plain": {
+        "agreement": -91.0,
+        "search_ce": 0.0071719,
+        "drift": 0.015051,
+        "value_ce": -0.0043451,
+        "terminal_ce": -0.0039213,
+        "corrections": 147.0,
+        "lost": 137.5,
+        "selectivity": 0.0200826,
+        "net_by_seed": [
+          -101.0,
+          -81.0
+        ]
+      },
+      "mid": {
+        "agreement": -105.5,
+        "search_ce": 0.0041692,
+        "drift": 0.0064799,
+        "value_ce": -0.0042063,
+        "terminal_ce": -0.003748,
+        "corrections": 126.0,
+        "lost": 126.0,
+        "selectivity": 0.0117214,
+        "net_by_seed": [
+          -113.0,
+          -98.0
+        ]
+      },
+      "main": {
+        "agreement": -93.0,
+        "search_ce": 0.0072258,
+        "drift": 0.015163,
+        "value_ce": -0.004905,
+        "terminal_ce": -0.004855,
+        "corrections": 148.0,
+        "lost": 140.0,
+        "selectivity": 0.0203606,
+        "net_by_seed": [
+          -102.0,
+          -84.0
+        ]
+      },
+      "policy": {
+        "agreement": -74.0,
+        "search_ce": 0.0074076,
+        "drift": 0.0153493,
+        "value_ce": -0.0010967,
+        "terminal_ce": -0.0001099,
+        "corrections": 152.0,
+        "lost": 137.0,
+        "selectivity": 0.0206997,
+        "net_by_seed": [
+          -91.0,
+          -57.0
+        ]
+      }
+    },
+    "contrasts": {
+      "plain-weighted": {
+        "agreement": [
+          0.000279,
+          -0.000913,
+          0.001444
+        ],
+        "search_ce": [
+          0.008609,
+          0.007462,
+          0.009816
+        ],
+        "value_ce": [
+          -9.6e-05,
+          -0.000576,
+          0.000392
+        ],
+        "terminal_ce": [
+          -9.6e-05,
+          -0.000978,
+          0.000792
+        ]
+      },
+      "mid-weighted": {
+        "agreement": [
+          -8.9e-05,
+          -0.000837,
+          0.000642
+        ],
+        "search_ce": [
+          0.005606,
+          0.005155,
+          0.006084
+        ],
+        "value_ce": [
+          4.3e-05,
+          -0.000171,
+          0.000257
+        ],
+        "terminal_ce": [
+          7.8e-05,
+          -0.000304,
+          0.000465
+        ]
+      },
+      "main-policy": {
+        "agreement": [
+          -0.000482,
+          -0.00121,
+          0.00027
+        ],
+        "search_ce": [
+          -0.000182,
+          -0.000369,
+          -2e-06
+        ],
+        "value_ce": [
+          -0.003808,
+          -0.006269,
+          -0.001506
+        ],
+        "terminal_ce": [
+          -0.004745,
+          -0.009357,
+          -0.000433
+        ]
+      },
+      "plain-main": {
+        "agreement": [
+          5.1e-05,
+          -0.000353,
+          0.000454
+        ],
+        "search_ce": [
+          -5.4e-05,
+          -0.000112,
+          4e-06
+        ],
+        "value_ce": [
+          0.00056,
+          9.7e-05,
+          0.001069
+        ],
+        "terminal_ce": [
+          0.000934,
+          4.6e-05,
+          0.001906
+        ]
+      },
+      "plain-policy": {
+        "agreement": [
+          -0.000431,
+          -0.001244,
+          0.000393
+        ],
+        "search_ce": [
+          -0.000236,
+          -0.000452,
+          -3.5e-05
+        ],
+        "value_ce": [
+          -0.003248,
+          -0.00548,
+          -0.001196
+        ],
+        "terminal_ce": [
+          -0.003811,
+          -0.007929,
+          -2.1e-05
+        ]
+      }
+    }
+  },
+  "ema": {
+    "info": {
+      "n": 39410,
+      "games": 618,
+      "fix": 4864,
+      "keep": 5772,
+      "matched": 7071
+    },
+    "arms": {
+      "weighted": {
+        "agreement": 32.5,
+        "search_ce": 0.0010592,
+        "drift": 0.0001146,
+        "value_ce": -0.0001992,
+        "terminal_ce": -0.0004249,
+        "corrections": 15.0,
+        "lost": 15.5,
+        "selectivity": 4.84e-05,
+        "net_by_seed": [
+          33.0,
+          32.0
+        ]
+      },
+      "plain": {
+        "agreement": 54.0,
+        "search_ce": 0.0028056,
+        "drift": 0.0002585,
+        "value_ce": -0.0002189,
+        "terminal_ce": -0.0004165,
+        "corrections": 17.5,
+        "lost": 14.5,
+        "selectivity": 0.0011276,
+        "net_by_seed": [
+          56.0,
+          52.0
+        ]
+      },
+      "mid": {
+        "agreement": 42.5,
+        "search_ce": 0.0018153,
+        "drift": 0.0001437,
+        "value_ce": -0.0002032,
+        "terminal_ce": -0.000414,
+        "corrections": 16.0,
+        "lost": 14.5,
+        "selectivity": 0.0005024,
+        "net_by_seed": [
+          37.0,
+          48.0
+        ]
+      },
+      "main": {
+        "agreement": 53.0,
+        "search_ce": 0.0028167,
+        "drift": 0.0002602,
+        "value_ce": -0.0002127,
+        "terminal_ce": -0.0004182,
+        "corrections": 17.0,
+        "lost": 15.0,
+        "selectivity": 0.0011152,
+        "net_by_seed": [
+          53.0,
+          53.0
+        ]
+      },
+      "policy": {
+        "agreement": 54.0,
+        "search_ce": 0.0028482,
+        "drift": 0.0002652,
+        "value_ce": 1.46e-05,
+        "terminal_ce": -0.0001553,
+        "corrections": 17.5,
+        "lost": 16.0,
+        "selectivity": 0.0010554,
+        "net_by_seed": [
+          51.0,
+          57.0
+        ]
+      }
+    },
+    "contrasts": {
+      "plain-weighted": {
+        "agreement": [
+          0.000546,
+          0.000118,
+          0.000992
+        ],
+        "search_ce": [
+          0.001746,
+          0.001628,
+          0.00187
+        ],
+        "value_ce": [
+          -2e-05,
+          -8.9e-05,
+          4.8e-05
+        ],
+        "terminal_ce": [
+          8e-06,
+          -0.000122,
+          0.000134
+        ]
+      },
+      "mid-weighted": {
+        "agreement": [
+          0.000254,
+          -1.3e-05,
+          0.000517
+        ],
+        "search_ce": [
+          0.000756,
+          0.000706,
+          0.000807
+        ],
+        "value_ce": [
+          -4e-06,
+          -3.3e-05,
+          2.5e-05
+        ],
+        "terminal_ce": [
+          1.1e-05,
+          -4.3e-05,
+          6.4e-05
+        ]
+      },
+      "main-policy": {
+        "agreement": [
+          -2.5e-05,
+          -0.000201,
+          0.000146
+        ],
+        "search_ce": [
+          -3.1e-05,
+          -4.7e-05,
+          -1.6e-05
+        ],
+        "value_ce": [
+          -0.000227,
+          -0.000406,
+          -6.2e-05
+        ],
+        "terminal_ce": [
+          -0.000263,
+          -0.000596,
+          4.7e-05
+        ]
+      },
+      "plain-main": {
+        "agreement": [
+          2.5e-05,
+          -6.4e-05,
+          0.000117
+        ],
+        "search_ce": [
+          -1.1e-05,
+          -1.5e-05,
+          -8e-06
+        ],
+        "value_ce": [
+          -6e-06,
+          -3.1e-05,
+          1.9e-05
+        ],
+        "terminal_ce": [
+          2e-06,
+          -4.6e-05,
+          5e-05
+        ]
+      },
+      "plain-policy": {
+        "agreement": [
+          0.0,
+          -0.000188,
+          0.000183
+        ],
+        "search_ce": [
+          -4.3e-05,
+          -6.1e-05,
+          -2.5e-05
+        ],
+        "value_ce": [
+          -0.000233,
+          -0.000425,
+          -5.6e-05
+        ],
+        "terminal_ce": [
+          -0.000261,
+          -0.000618,
+          7.2e-05
+        ]
+      }
+    }
+  }
+}

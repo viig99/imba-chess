@@ -64,7 +64,7 @@ auxiliary_value_lambda = [0.8, 0.9, 0.95]
 value_search_mix = 0.25
 # Value mix and auxiliary TD targets use the WDL of the improved policy, not search_wdl's average
 # over every simulation (Gumbel spends ~75% of those on moves its halving discards): 0.138 vs 0.166
-# expected-score MAE against Stockfish under training noise (docs/SEARCH_METHODS.md).
+# expected-score MAE against Stockfish under training noise in the original recipe study.
 value_search_source = "improved_wdl"
 weight_decay = 0.01
 grad_clip = 2.0

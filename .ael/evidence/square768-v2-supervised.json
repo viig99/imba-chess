@@ -1,0 +1,188 @@
+{
+  "iteration": 325000,
+  "games": 100000,
+  "tokens": 7607425,
+  "patience": 3,
+  "stale": 0,
+  "stopped": false,
+  "thresholds": {
+    "loss_ce": -0.002,
+    "value_loss": -0.001,
+    "top1_acc": 0.001,
+    "top10_acc": 0.0005
+  },
+  "anchor": {
+    "loss_ce": 1.4219112705884382,
+    "value_loss": 0.6032326221256087,
+    "top1_acc": 0.5331194195144875,
+    "top10_acc": 0.9738860389685078
+  },
+  "best_loss": 1.4219112705884382,
+  "best_iteration": 325000,
+  "history": [
+    {
+      "iteration": 25000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 2.050080633086261,
+      "value_loss": 0.6338275753782087,
+      "top1_acc": 0.38881093142554807,
+      "top10_acc": 0.8977020476705324
+    },
+    {
+      "iteration": 50000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.8559225829329569,
+      "value_loss": 0.6245806204431388,
+      "top1_acc": 0.428690128394299,
+      "top10_acc": 0.9287392251648883
+    },
+    {
+      "iteration": 75000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.730404118190863,
+      "value_loss": 0.6168648782285779,
+      "top1_acc": 0.45695185953197043,
+      "top10_acc": 0.9450732672356283
+    },
+    {
+      "iteration": 100000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.6407363727398725,
+      "value_loss": 0.6144194736093854,
+      "top1_acc": 0.4786034696365722,
+      "top10_acc": 0.9548567353605195
+    },
+    {
+      "iteration": 125000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.5736172247015252,
+      "value_loss": 0.6111848266908894,
+      "top1_acc": 0.4952356414949868,
+      "top10_acc": 0.961695185953197
+    },
+    {
+      "iteration": 150000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.5288381342385071,
+      "value_loss": 0.6095018810996514,
+      "top1_acc": 0.5057750815814812,
+      "top10_acc": 0.965730717029744
+    },
+    {
+      "iteration": 175000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.4980030241836102,
+      "value_loss": 0.606448263862577,
+      "top1_acc": 0.513925671301393,
+      "top10_acc": 0.9684627847136186
+    },
+    {
+      "iteration": 200000,
+      "improved": [
+        "loss_ce",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.476785045223088,
+      "value_loss": 0.6061714828280378,
+      "top1_acc": 0.51938362849453,
+      "top10_acc": 0.9701070993141568
+    },
+    {
+      "iteration": 225000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.4614243221363503,
+      "value_loss": 0.6042473330935603,
+      "top1_acc": 0.5229920768196861,
+      "top10_acc": 0.9713273545253486
+    },
+    {
+      "iteration": 250000,
+      "improved": [
+        "loss_ce",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.4470980063268781,
+      "value_loss": 0.6048228297738086,
+      "top1_acc": 0.5267079202226772,
+      "top10_acc": 0.97252644620223
+    },
+    {
+      "iteration": 275000,
+      "improved": [
+        "loss_ce",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.4373346414029715,
+      "value_loss": 0.6048704142701545,
+      "top1_acc": 0.529135285592694,
+      "top10_acc": 0.973216430000953
+    },
+    {
+      "iteration": 300000,
+      "improved": [
+        "loss_ce",
+        "value_loss",
+        "top1_acc",
+        "top10_acc"
+      ],
+      "loss_ce": 1.4291616090735366,
+      "value_loss": 0.6032326221256087,
+      "top1_acc": 0.5312981725090947,
+      "top10_acc": 0.9738860389685078
+    },
+    {
+      "iteration": 325000,
+      "improved": [
+        "loss_ce",
+        "top1_acc"
+      ],
+      "loss_ce": 1.4219112705884382,
+      "value_loss": 0.6043669842305694,
+      "top1_acc": 0.5331194195144875,
+      "top10_acc": 0.9743827904974417
+    }
+  ]
+}

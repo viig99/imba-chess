@@ -1,0 +1,27 @@
+{
+  "manifest": {
+    "checkpoint": "artifacts/square768_v2/long/ema-001225.pt",
+    "config": ".venv/square768-v2/config/imba_chess_square768_v2_aux3.toml",
+    "games": 750,
+    "batch_games": 50,
+    "seed_base": 1042,
+    "stockfish_elo": 2600,
+    "stockfish_nodes": 40000,
+    "concurrent_games": 8,
+    "search_args": [
+      "--gumbel-simulations",
+      "512"
+    ],
+    "runtime_revision": "shared-search-v2",
+    "git_head": "9f8bfd95d052a15705b8e2d4323f03b2413c86bc"
+  },
+  "aggregate": {
+    "games": 750,
+    "wins": 385,
+    "draws": 206,
+    "losses": 159,
+    "batches": 15,
+    "updated": "2026-12-17T07:29:11.622707-05:00",
+    "score": 0.6506666666666666
+  }
+}
