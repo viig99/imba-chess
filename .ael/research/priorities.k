@@ -3,9 +3,70 @@ import ael.impl
 import ael.ref
 import ext
 
+ael.Requirement("sustained_self_improvement") {
+    title = "Sustained self-improvement"
+    statement = "Researchers assess whether successive self-play generations keep gaining playing strength at a fixed search budget."
+    description = "The goal is a repeatable cycle. Search finds better moves, training makes those choices persist on unseen positions, and the improved model enables stronger search in the next generation. Measure cumulative strength against the starting checkpoint and incremental strength against recent checkpoints. Report both colors on matched starts, the search budget, outcome counts and uncertainty over opening pairs."
+}
+impl.Bind(ref.requirement("sustained_self_improvement")) {
+    unverified = [impl.Gap {reason = "The Preference campaign pairs each candidate with EMA 1301. It does not schedule recent-checkpoint opponents or establish repeated incremental gains."}]
+}
+
+ael.Requirement("search_knowledge_transfer") {
+    title = "Search knowledge transfer"
+    statement = "Researchers measure whether the learner adopts useful search corrections on held-out games while preserving previously correct choices."
+    description = "Freeze the starting model and search targets. Separate positions where search corrects the model from those where it agrees. Count fixes, lost correct choices and switches to a third move. Check the direction and size of changes against independent move scores or matched continuations. Report first-choice quality alongside the full move distribution and a confidence-only control."
+}
+impl.Bind(ref.requirement("search_knowledge_transfer")) {
+    unverified = [impl.Gap {reason = "Agreement with a fixed search target can reproduce a teacher error. The current probes do not independently validate every correction or third-move switch."}]
+}
+
+ael.Requirement("learning_retention") {
+    title = "Learning retention"
+    statement = "Researchers compare checkpoints on the same held-out positions to assess whether learned move preferences survive later training."
+    description = "For each initially corrected position, track whether the move remains preferred or the learner reverts or selects another move. Follow the raw learner and its exponential moving average separately. Report retained fixes, lost fixes and newly introduced errors alongside absolute position error and accuracy on clearly separated move pairs."
+}
+impl.Bind(ref.requirement("learning_retention")) {
+    unverified = [impl.Gap {reason = "Scheduled golden reports summarize averaged checkpoints. Aggregate scores can hide lost corrections offset by new ones. Tracking the same fixes through later raw and averaged checkpoints remains open."}]
+}
+
+ael.Decision("evidence_for_sustained_learning") {
+    title = "Evidence for sustained learning"
+    statement = "Require persistent improvements in held-out decisions and repeated gains in matched play before concluding that self-play keeps improving."
+    rationale = "Preference V1 gained most of its distribution score early. The earlier training extension showed how an initial match gain could coexist with inconclusive later progress. The relative value probe also reduced average gap error while worsening estimates on clear choices."
+    description = "Compare successive training windows at matched exposure and search cost. Check whether later search still finds useful corrections, whether the learner retains them, and whether those gains carry into play. Use the standard SF2600 match as the external strength check. Report inconclusive comparisons explicitly when uncertainty leaves both improvement and regression plausible."
+    rejected_alternatives = {
+        training_loss_alone = "Lower loss on replay can coexist with stagnant playing strength."
+        confidence_alone = "Sharpening the same move ranking can improve the distribution score without changing the first choice."
+        single_baseline_alone = "An early gain can keep every later checkpoint ahead of the starting model through a long plateau."
+        aggregate_error_alone = "More accurate near-ties can conceal worse decisions on clearly separated moves."
+    }
+    motivated_by = [
+        ref.requirement("sustained_self_improvement"),
+        ref.requirement("search_knowledge_transfer"),
+        ref.requirement("learning_retention"),
+    ]
+    governs = [
+        ref.flow("preference_campaign"),
+        ref.component("tooling").operation("probe_transfer"),
+        ref.component("evaluation").operation("score_golden_position"),
+        ref.component("self_play").operation("paired_checkpoint_match"),
+        ref.component("tooling").operation("sf2600_match"),
+        ref.measure("pre_square_training_gain"),
+        ref.measure("preference_golden_transfer"),
+        ref.measure("preference_v2_value_probe"),
+        ref.measure("preference_v2_first_milestone"),
+    ]
+}
+
 ext.ResearchPriorities("research_focus") {
     title = "Current research focus"
-    statement = "Keep the model, search and diverse collection as controls while investigating how better search becomes stronger play."
+    statement = "Investigate how to sustain self-improvement across generations while holding the current model architecture, search and diverse collection fixed."
+    motivated_by = [
+        ref.requirement("sustained_self_improvement"),
+        ref.requirement("search_knowledge_transfer"),
+        ref.requirement("learning_retention"),
+    ]
     as_of = "2026-12-17"
     rationale = "This is the team's confidence ranking, scoped by the latest experiments. Matched forced-move games show that search supplies useful corrections. Offline probes and the earlier training extension show weaker evidence that the learner retains those corrections through further updates or improves at SF2600."
     high_confidence = [
@@ -22,7 +83,7 @@ ext.ResearchPriorities("research_focus") {
         "Value loss. Removing the auxiliary losses barely changed the offline scores. Absolute position error rose at the first online milestone, which cannot isolate the effect of that change. The right terminal/search mixture, role of auxiliary TD and calibrated relative sibling learning remain unresolved.",
     ]
     focus_order = [
-        "1. Measure transfer end to end. Track held-out search corrections from frozen teacher through raw learner and EMA, after subsequent updates, then use matched checkpoint games and the standard SF2600 match to assess strength.",
+        "1. Measure transfer end to end. Track held-out search corrections through the raw learner and EMA after subsequent updates. Compare playing strength against both the initial and recent checkpoints under the same search budget, then check external strength against SF2600.",
         "2. Isolate the policy objective. Hold teacher, starts, exposure and budget fixed. Compare Preference policy against matched CE and a temperature-only control. Record corrected moves, lost confirmations, third-move switches and held-out ranking.",
         "3. Isolate value supervision. Match optimizer state and replay while varying main WDL targets or auxiliary terms. Measure absolute calibration and clear sibling ordering together before any match promotion.",
     ]
@@ -48,6 +109,7 @@ ael.Operation(ref.component("tooling"), "probe_transfer") {
     statement = "Runs controlled replay comparisons to isolate changes in policy ranking, absolute WDL and sibling value ordering."
     description = "Freeze actor, replay split and source-game grouping. Compare matched runs at the same exposure and optimizer state. Use temperature-calibrated controls and track both corrected and lost moves. The V2 value probe trains on pairs with at least 16 visits per move. It evaluates the starting learner's two most probable legal moves using independent Stockfish scores, preserving mover perspective for child WDL. Average paired differences over seeds and resample whole games. The V2 probe report already expresses score changes in percentage points. Golden checkpoint reports store score changes as fractions, so multiply those by 100 once."
     effects = ["io", "blocking"]
+    satisfies = [ref.requirement("search_knowledge_transfer")]
 }
 impl.Bind(ref.component("tooling").operation("probe_transfer")) {
     code = [impl.file("scripts/square768_transfer.py"), impl.file("scripts/preference_v2.py"), impl.file("scripts/preference_v2_report.py")]

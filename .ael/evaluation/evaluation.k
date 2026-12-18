@@ -34,6 +34,7 @@ ael.Operation(ref.component("self_play"), "paired_checkpoint_match") {
     title = "Compare paired checkpoints"
     statement = "Plays both colors on held-out monitor starts and estimates uncertainty over opening pairs for checkpoint comparisons."
     description = "Seed and protocol identity are checked on resume. Recent Preference milestones use 200 pairs and explicitly report max-length adjudications as draws. Keep this convention separate from the primary SF2600 match."
+    satisfies = [ref.requirement("sustained_self_improvement")]
     effects = ["io", "blocking"]
 }
 impl.Bind(ref.component("self_play").operation("paired_checkpoint_match")) {
@@ -55,6 +56,7 @@ ael.Operation(ref.component("evaluation"), "score_golden_position") {
     statement = "Uses exact Stockfish WDL labels to compare raw-network policy regret, move agreement and expected-score error."
     description = "Current Square768 diagnostics use held-out positions with 200k-node engine references and resample source games for intervals. Preference reports include a separately fitted logit-temperature control to distinguish higher confidence from changed move ordering. These measurements guide diagnosis and paired follow-up games."
     preserves = [ref.invariant("exact_golden_labels")]
+    satisfies = [ref.requirement("learning_retention")]
 }
 impl.Bind(ref.component("evaluation").operation("score_golden_position")) {
     code = [impl.symbol("score_info"), impl.symbol("analyse_exact"), impl.file("scripts/preference_gate.py")]
