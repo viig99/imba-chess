@@ -110,3 +110,47 @@ ext.ResearchObservation("preference_v2_first_milestone") {
     evidence = [".ael/evidence/preference-v2-001326-golden.json"]
     limitation = "This is one golden milestone after 25 online iterations. It cannot isolate causes of the value change and predates scheduled paired play and SF2600."
 }
+
+ext.ResearchObservation("preference_v2_online") {
+    title = "Preference V2 after 300 iterations"
+    statement = "V2 improved the move distribution relative to a temperature-matched baseline. None of its 12 evaluations established better first choices, and final position error rose."
+    description = "V2 retained the V1 policy, disabled auxiliary losses and split the main target equally between outcome and current search. On 3520 positions from 704 games, EMA 1601 versus 1301 gained 0.067 percentage points [-0.038, 0.174] in mean move score, 0.266 [0.161, 0.372] against the temperature control and 0.020 [-0.289, 0.317] in first-choice score. Absolute expected-score error increased 0.243 [0.107, 0.384]. All 12 first-choice intervals from 1326 through 1601 included zero."
+    unit = "percentage points"
+    scope = [ref.component("training").operation("learn_from_replay"), ref.component("evaluation").operation("score_golden_position")]
+    observed_on = "2026-12-18"
+    evidence = [".ael/evidence/preference-online-2026-12-18.json"]
+    limitation = "These are individual 95% game bootstrap intervals on reused positions. The checkpoints are correlated. No matched V1 continuation isolates the effect of removing auxiliary losses."
+}
+
+ext.ResearchObservation("preference_v3_interim") {
+    title = "Preference V3 through iteration 1651"
+    statement = "The early reduction in position error at 1626 did not persist at 1651. The first 50 V3 iterations leave first-choice improvement unresolved."
+    description = "V3 continued from V2 at 1601 with the same policy and a multi-step main value target. Against EMA 1601, absolute expected-score error fell 0.089 percentage points [0.013, 0.165] at 1626 and rose 0.070 [-0.024, 0.159] at 1651. At 1651 the mean move score changed by +0.047 [-0.016, 0.106], the gain over the temperature control was +0.156 [0.093, 0.215] and first-choice score changed by +0.131 [-0.096, 0.364]. Both evaluations used the same 3520 positions from 704 games."
+    unit = "percentage points"
+    scope = [ref.component("self_play").operation("rebuild_targets"), ref.component("evaluation").operation("score_golden_position")]
+    observed_on = "2026-12-18"
+    evidence = [".ael/evidence/preference-online-2026-12-18.json"]
+    limitation = "Each 95% game bootstrap interval compares with 1601. Neither estimates the change between 1626 and 1651. A longer run and a matched V2 continuation are needed to assess persistence and isolate the effect of future evaluations."
+}
+
+ext.ResearchObservation("preference_paired_play") {
+    title = "Preference Transfer matched play"
+    statement = "Neither the three V2 matches nor the first V3 match established a playing-strength gain over the respective starting checkpoint."
+    description = "Each EMA played 400 games on 200 monitor openings with colors reversed, 256 Gumbel simulations per move and zero root noise. No games required adjudication. Against 1301, V2 scored 51.50% [48.625, 54.25] at 1351 (166 wins, 80 draws, 154 losses), 50.25% [47.00, 53.50] at 1451 (162, 78, 160) and 51.75% [48.375, 55.00] at 1551 (178, 58, 164). The change from 1351 to 1551 against that common opponent was +0.25 percentage points [-4.00, 4.50]. V3 at 1651 scored 48.50% [45.25, 51.75] against 1601 (157 wins, 74 draws, 169 losses)."
+    unit = "percent"
+    scope = [ref.component("self_play").operation("paired_checkpoint_match")]
+    observed_on = "2026-12-18"
+    evidence = [".ael/evidence/preference-online-2026-12-18.json"]
+    limitation = "The 95% intervals resample whole openings. The V2 trend pairs scores by opening against 1301. V3 faces a different opponent. Subtracting the V2 and V3 match scores would confound model and opponent changes. The results allow small gains or losses."
+}
+
+ext.ResearchObservation("preference_v2_sf2600") {
+    title = "External benchmark at the V2 handoff"
+    statement = "The paused V2 checkpoint scored below the earlier Square768 checkpoint against SF2600. The comparison remains inconclusive."
+    description = "EMA 1601 scored 60.93% (350 wins, 214 draws, 186 losses) versus 65.07% for EMA 1225 (385 wins, 206 draws, 159 losses). Each played 750 complete games at Gumbel 512 against SF2600 at 40000 nodes. The difference was −4.13 percentage points, with an exploratory 95% interval of [-8.80, +0.40] resampling 15 matched seed batches of 50 games."
+    unit = "percent"
+    scope = [ref.component("tooling").operation("sf2600_match")]
+    observed_on = "2026-12-18"
+    evidence = [".ael/evidence/preference-online-2026-12-18.json", ".ael/evidence/sf2600-square768-v2-001225.json"]
+    limitation = "EMA 1225 predates Preference Transfer. The comparison spans several changes and cannot attribute the lower score to V2. EMA 1601 was evaluated before V3 training."
+}

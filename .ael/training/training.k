@@ -27,7 +27,7 @@ impl.Bind(ref.component("training").state("learner_checkpoint")) {
 ael.Operation(ref.component("training"), "learn_from_replay") {
     title = "Learn from replay"
     statement = "Updates the network from replay targets and writes the optimizer and EMA alongside the learner checkpoint."
-    description = "Active Preference V2 uses LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
+    description = "Preference V2 and V3 use LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
     calls = [ref.component("self_play").operation("rebuild_targets")]
     writes = [ref.component("training").state("learner_checkpoint")]
     preserves = [ref.invariant("disable_auxiliary_wdl")]
@@ -40,7 +40,7 @@ impl.Bind(ref.component("training").operation("learn_from_replay")) {
 ael.Config(ref.component("training"), "auxiliary_value_weight") {
     title = "Auxiliary value weight"
     statement = "The auxiliary value weight controls whether auxiliary WDL contributes to the learner's total loss."
-    description = "Preference V2 sets this to zero. Its checkpoint format retains the existing Aux3 head weights."
+    description = "Preference V2 and V3 set this to zero. Both retain the existing Aux3 head weights in checkpoints."
 }
 impl.Bind(ref.component("training").config("auxiliary_value_weight")) {
     code = [impl.file("config/self_play_preference_v2.toml"), impl.symbol("Stage2Trainer")]

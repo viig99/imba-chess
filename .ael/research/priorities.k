@@ -9,7 +9,7 @@ ael.Requirement("sustained_self_improvement") {
     description = "The goal is a repeatable cycle. Search finds better moves, training makes those choices persist on unseen positions, and the improved model enables stronger search in the next generation. Measure cumulative strength against the starting checkpoint and incremental strength against recent checkpoints. Report both colors on matched starts, the search budget, outcome counts and uncertainty over opening pairs."
 }
 impl.Bind(ref.requirement("sustained_self_improvement")) {
-    unverified = [impl.Gap {reason = "The Preference campaign pairs each candidate with EMA 1301. It does not schedule recent-checkpoint opponents or establish repeated incremental gains."}]
+    unverified = [impl.Gap {reason = "V2 matches use fixed EMA 1301 and V3 matches use fixed EMA 1601. Neither schedule tests successive checkpoints directly or establishes repeated incremental gains."}]
 }
 
 ael.Requirement("search_knowledge_transfer") {
@@ -33,7 +33,7 @@ impl.Bind(ref.requirement("learning_retention")) {
 ael.Decision("evidence_for_sustained_learning") {
     title = "Evidence for sustained learning"
     statement = "Require persistent improvements in held-out decisions and repeated gains in matched play before concluding that self-play keeps improving."
-    rationale = "Preference V1 gained most of its distribution score early. The earlier training extension showed how an initial match gain could coexist with inconclusive later progress. The relative value probe also reduced average gap error while worsening estimates on clear choices."
+    rationale = "An earlier training extension gained against its starting model while later progress remained uncertain. V1 gained most of its distribution score early. Across 300 V2 iterations and the first 50 V3 iterations, gains against a temperature control did not yield clear gains in first-choice quality or matched play. The relative value probe also reduced average gap error while worsening estimates on clear choices. The evidence leaves the cause and the size of any remaining gains open."
     description = "Compare successive training windows at matched exposure and search cost. Check whether later search still finds useful corrections, whether the learner retains them, and whether those gains carry into play. Use the standard SF2600 match as the external strength check. Report inconclusive comparisons explicitly when uncertainty leaves both improvement and regression plausible."
     rejected_alternatives = {
         training_loss_alone = "Lower loss on replay can coexist with stagnant playing strength."
@@ -56,6 +56,10 @@ ael.Decision("evidence_for_sustained_learning") {
         ref.measure("preference_golden_transfer"),
         ref.measure("preference_v2_value_probe"),
         ref.measure("preference_v2_first_milestone"),
+        ref.measure("preference_v2_online"),
+        ref.measure("preference_v3_interim"),
+        ref.measure("preference_paired_play"),
+        ref.measure("preference_v2_sf2600"),
     ]
 }
 
@@ -67,8 +71,8 @@ ext.ResearchPriorities("research_focus") {
         ref.requirement("search_knowledge_transfer"),
         ref.requirement("learning_retention"),
     ]
-    as_of = "2026-12-17"
-    rationale = "This is the team's confidence ranking, scoped by the latest experiments. Matched forced-move games show that search supplies useful corrections. Offline probes and the earlier training extension show weaker evidence that the learner retains those corrections through further updates or improves at SF2600."
+    as_of = "2026-12-18"
+    rationale = "Search supplies useful corrections in supported positions. Preference Transfer has yet to demonstrate that repeated training turns those corrections into sustained improvements in move choice and playing strength. V2 paused at 1601. The V3 evidence through 1651 is preliminary. These results do not establish a permanent plateau or identify its cause."
     high_confidence = [
         "Model architecture. Square768 V2 is the working baseline. It has a verified supervised handoff and CPU decode parity, and two 750-game benchmarks near 65 percent against SF2600. The individual effect of each V2 spatial change remains open.",
         "Search discovers better moves. In supported positions, forced-choice games favor the search correction by 16.02 percentage points. Confidence is highest where both moves have enough visits and a clear value gap.",
@@ -79,13 +83,13 @@ ext.ResearchPriorities("research_focus") {
     ]
     low_confidence = [
         "Search-to-model transfer. Better teacher decisions can produce small offline changes and fail to carry through future EMA checkpoints or match play.",
-        "Policy loss. Temperature explains most of one distribution-CE gap, and pure pair fitting can lose more good moves than it corrects. The actor-relative Preference objective remains a candidate.",
-        "Value loss. Removing the auxiliary losses barely changed the offline scores. Absolute position error rose at the first online milestone, which cannot isolate the effect of that change. The right terminal/search mixture, role of auxiliary TD and calibrated relative sibling learning remain unresolved.",
+        "Policy loss. Temperature explains most of one distribution-CE gap, and pure pair fitting can lose more good moves than it corrects. V2 and V3 kept the V1 policy fixed. Their results leave its effect versus matched cross-entropy unresolved.",
+        "Value loss. The short auxiliary-removal probe barely changed the scores. V2 had higher position error at 1601. V3 reduced that error at 1626, but the gain disappeared at 1651. Neither comparison isolates the effect of the value target.",
     ]
     focus_order = [
         "1. Measure transfer end to end. Track held-out search corrections through the raw learner and EMA after subsequent updates. Compare playing strength against both the initial and recent checkpoints under the same search budget, then check external strength against SF2600.",
         "2. Isolate the policy objective. Hold teacher, starts, exposure and budget fixed. Compare Preference policy against matched CE and a temperature-only control. Record corrected moves, lost confirmations, third-move switches and held-out ranking.",
-        "3. Isolate value supervision. Match optimizer state and replay while varying main WDL targets or auxiliary terms. Measure absolute calibration and clear sibling ordering together before any match promotion.",
+        "3. Isolate value supervision. Start from identical optimizer state and replay. Compare V2 and V3 with a control using 25% outcome and 75% current search to separate future information from reduced outcome weight. Measure position error, clear move ordering and matched strength before promotion.",
     ]
     governs = [
         ref.measure("square768_v2_sf2600"),
@@ -96,6 +100,10 @@ ext.ResearchPriorities("research_focus") {
         ref.measure("preference_golden_transfer"),
         ref.measure("preference_v2_value_probe"),
         ref.measure("preference_v2_first_milestone"),
+        ref.measure("preference_v2_online"),
+        ref.measure("preference_v3_interim"),
+        ref.measure("preference_paired_play"),
+        ref.measure("preference_v2_sf2600"),
         ref.component("tooling").operation("probe_transfer"),
         ref.component("training").operation("learn_from_replay"),
         ref.component("search").operation("gumbel"),
