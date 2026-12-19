@@ -1,0 +1,568 @@
+{
+  "as_of": "2026-12-19",
+  "units": "Scores and changes are fractions. Multiply by 100 once for percent or percentage points. Match counts are from the candidate perspective.",
+  "golden_protocol": "artifacts/preference-v3/long/golden-*.json through 1926. Mean change and 95% game bootstrap limits vs 1601. Positive value_error_reduction means smaller absolute error. residual uses the temperature control.",
+  "golden": [
+    {
+      "absolute": [
+        -0.000144,
+        -0.000654,
+        0.000354
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9779038720298558,
+      "iteration": 1626,
+      "positions": 3520,
+      "residual": [
+        0.000503,
+        -8e-06,
+        0.000993
+      ],
+      "top1": [
+        0.000129,
+        -0.001906,
+        0.002245
+      ],
+      "value_error_reduction": [
+        0.000893,
+        0.000131,
+        0.001648
+      ]
+    },
+    {
+      "absolute": [
+        0.000466,
+        -0.000164,
+        0.001058
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9634499226231128,
+      "iteration": 1651,
+      "positions": 3520,
+      "residual": [
+        0.001557,
+        0.000928,
+        0.002149
+      ],
+      "top1": [
+        0.001309,
+        -0.000964,
+        0.003637
+      ],
+      "value_error_reduction": [
+        -0.0007,
+        -0.001591,
+        0.000236
+      ]
+    },
+    {
+      "absolute": [
+        0.000296,
+        -0.000342,
+        0.000916
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9543835811782628,
+      "iteration": 1676,
+      "positions": 3520,
+      "residual": [
+        0.001675,
+        0.001031,
+        0.002292
+      ],
+      "top1": [
+        -0.000482,
+        -0.002863,
+        0.0019
+      ],
+      "value_error_reduction": [
+        0.000356,
+        -0.000604,
+        0.001392
+      ]
+    },
+    {
+      "absolute": [
+        0.000916,
+        0.0002,
+        0.001539
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9438455381896347,
+      "iteration": 1701,
+      "positions": 3520,
+      "residual": [
+        0.002638,
+        0.00193,
+        0.00329
+      ],
+      "top1": [
+        7.4e-05,
+        -0.002427,
+        0.002593
+      ],
+      "value_error_reduction": [
+        0.001111,
+        0.000107,
+        0.002177
+      ]
+    },
+    {
+      "absolute": [
+        0.000441,
+        -0.000299,
+        0.001137
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9460411358159035,
+      "iteration": 1726,
+      "positions": 3520,
+      "residual": [
+        0.002091,
+        0.001355,
+        0.002781
+      ],
+      "top1": [
+        0.000362,
+        -0.002161,
+        0.002826
+      ],
+      "value_error_reduction": [
+        0.002778,
+        0.001656,
+        0.003908
+      ]
+    },
+    {
+      "absolute": [
+        4.8e-05,
+        -0.000743,
+        0.000821
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9389035401400179,
+      "iteration": 1751,
+      "positions": 3520,
+      "residual": [
+        0.001935,
+        0.001151,
+        0.002712
+      ],
+      "top1": [
+        -0.000725,
+        -0.003249,
+        0.001826
+      ],
+      "value_error_reduction": [
+        0.00247,
+        0.001278,
+        0.003672
+      ]
+    },
+    {
+      "absolute": [
+        0.000266,
+        -0.000543,
+        0.001084
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9279537501279265,
+      "iteration": 1776,
+      "positions": 3520,
+      "residual": [
+        0.002526,
+        0.001731,
+        0.003333
+      ],
+      "top1": [
+        0.000945,
+        -0.00158,
+        0.003459
+      ],
+      "value_error_reduction": [
+        0.003979,
+        0.002853,
+        0.005113
+      ]
+    },
+    {
+      "absolute": [
+        0.00058,
+        -0.000287,
+        0.001462
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9307970732916147,
+      "iteration": 1801,
+      "positions": 3520,
+      "residual": [
+        0.002742,
+        0.001888,
+        0.003619
+      ],
+      "top1": [
+        -0.000182,
+        -0.002883,
+        0.002489
+      ],
+      "value_error_reduction": [
+        0.003707,
+        0.002494,
+        0.004961
+      ]
+    },
+    {
+      "absolute": [
+        0.00062,
+        -0.00033,
+        0.001527
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9277235551271588,
+      "iteration": 1826,
+      "positions": 3520,
+      "residual": [
+        0.002887,
+        0.001947,
+        0.003802
+      ],
+      "top1": [
+        0.001618,
+        -0.001207,
+        0.004492
+      ],
+      "value_error_reduction": [
+        0.002835,
+        0.00156,
+        0.004127
+      ]
+    },
+    {
+      "absolute": [
+        0.0003,
+        -0.000623,
+        0.001175
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9353074103128165,
+      "iteration": 1851,
+      "positions": 3520,
+      "residual": [
+        0.002308,
+        0.001385,
+        0.003198
+      ],
+      "top1": [
+        -0.000845,
+        -0.003599,
+        0.001866
+      ],
+      "value_error_reduction": [
+        0.002301,
+        0.001069,
+        0.003595
+      ]
+    },
+    {
+      "absolute": [
+        0.000278,
+        -0.000675,
+        0.0012
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9337111397180706,
+      "iteration": 1876,
+      "positions": 3520,
+      "residual": [
+        0.00234,
+        0.001383,
+        0.003269
+      ],
+      "top1": [
+        -0.001542,
+        -0.004215,
+        0.001021
+      ],
+      "value_error_reduction": [
+        0.000684,
+        -0.000579,
+        0.001939
+      ]
+    },
+    {
+      "absolute": [
+        0.000705,
+        -0.000208,
+        0.001635
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9346579036209732,
+      "iteration": 1901,
+      "positions": 3520,
+      "residual": [
+        0.002736,
+        0.001804,
+        0.003665
+      ],
+      "top1": [
+        0.00084,
+        -0.001862,
+        0.003613
+      ],
+      "value_error_reduction": [
+        0.001181,
+        -0.000119,
+        0.002489
+      ]
+    },
+    {
+      "absolute": [
+        0.000669,
+        -0.000332,
+        0.001664
+      ],
+      "baseline": 1601,
+      "games": 704,
+      "inverse_temperature": 0.9238894910085946,
+      "iteration": 1926,
+      "positions": 3520,
+      "residual": [
+        0.00307,
+        0.002047,
+        0.004091
+      ],
+      "top1": [
+        0.001351,
+        -0.001692,
+        0.004439
+      ],
+      "value_error_reduction": [
+        0.002335,
+        0.001041,
+        0.003674
+      ]
+    }
+  ],
+  "paired_protocol": "artifacts/preference-v3/long/h2h-*.json. Default opponent EMA 1601. 256 simulations, zero root noise, reversed colors on 200 starts. 95% opening bootstrap.",
+  "paired": {
+    "h2h-001651.json": {
+      "adjudicated": 0,
+      "lower": 0.4525,
+      "pairs": 200,
+      "score": 0.485,
+      "upper": 0.5175,
+      "wins": 157,
+      "draws": 74,
+      "losses": 169
+    },
+    "h2h-001751.json": {
+      "adjudicated": 0,
+      "lower": 0.4825,
+      "pairs": 200,
+      "score": 0.51625,
+      "upper": 0.55,
+      "wins": 175,
+      "draws": 63,
+      "losses": 162
+    },
+    "h2h-001851-vs-001751.json": {
+      "adjudicated": 0,
+      "lower": 0.485,
+      "pairs": 200,
+      "score": 0.51625,
+      "upper": 0.5475,
+      "wins": 172,
+      "draws": 69,
+      "losses": 159
+    },
+    "h2h-001851.json": {
+      "adjudicated": 0,
+      "lower": 0.4775,
+      "pairs": 200,
+      "score": 0.51,
+      "upper": 0.54125,
+      "wins": 162,
+      "draws": 84,
+      "losses": 154
+    }
+  },
+  "sf2600_protocol": {
+    "games": 750,
+    "batch_games": 50,
+    "seed_base": 1042,
+    "stockfish_elo": 2600,
+    "stockfish_nodes": 40000,
+    "concurrent_games": 8,
+    "search_args": [
+      "--gumbel-simulations",
+      "512"
+    ],
+    "runtime_revision": "shared-search-v2"
+  },
+  "sf2600": {
+    "128": {
+      "games": 750,
+      "wins": 386,
+      "draws": 195,
+      "losses": 169,
+      "batches": 15,
+      "updated": "2026-12-15T08:15:52.974170-05:00",
+      "score": 0.6446666666666667,
+      "half_points": [
+        65,
+        64,
+        62,
+        62,
+        58,
+        59,
+        66,
+        74,
+        61,
+        59,
+        73,
+        61,
+        73,
+        71,
+        59
+      ]
+    },
+    "1225": {
+      "games": 750,
+      "wins": 385,
+      "draws": 206,
+      "losses": 159,
+      "batches": 15,
+      "updated": "2026-12-17T07:29:11.622707-05:00",
+      "score": 0.6506666666666666,
+      "half_points": [
+        62,
+        70,
+        61,
+        61,
+        71,
+        61,
+        66,
+        65,
+        73,
+        66,
+        48,
+        63,
+        73,
+        69,
+        67
+      ]
+    },
+    "1601": {
+      "games": 750,
+      "wins": 350,
+      "draws": 214,
+      "losses": 186,
+      "batches": 15,
+      "updated": "2026-12-18T09:09:26.025690-05:00",
+      "score": 0.6093333333333333,
+      "half_points": [
+        58,
+        64,
+        46,
+        54,
+        77,
+        55,
+        43,
+        65,
+        66,
+        71,
+        60,
+        69,
+        71,
+        65,
+        50
+      ]
+    },
+    "1751": {
+      "games": 750,
+      "wins": 380,
+      "draws": 192,
+      "losses": 178,
+      "batches": 15,
+      "updated": "2026-12-18T21:02:45.394952-05:00",
+      "score": 0.6346666666666667,
+      "half_points": [
+        58,
+        70,
+        57,
+        73,
+        60,
+        56,
+        66,
+        59,
+        71,
+        64,
+        61,
+        50,
+        72,
+        62,
+        73
+      ]
+    }
+  },
+  "sf2600_interval": "Per seed batch, half_points = 2 * wins + draws. Subtract baseline half_points then divide by 100 for score difference. Draw 100000 samples of 15 matched differences with replacement, numpy default_rng(1601) per comparison. Report 2.5 and 97.5 percentiles of means.",
+  "first_choice_retention": {
+    "method": "CPU float32 replay of preference_gate.golden_data and predict on averaged checkpoints. Use rows with game index modulo 7 nonzero. Compare Stockfish expectations of highest probability legal moves to EMA 1601. Strict increases count, including near-ties. No filtering by whether search recommended the move.",
+    "positions": 3520,
+    "baseline": 1601,
+    "at_1751": {
+      "improved": 156,
+      "worse": 165
+    },
+    "at_1926": {
+      "improved": 194,
+      "worse": 190
+    },
+    "of_1751_improvements_at_1926": {
+      "same_move": 92,
+      "different_better_than_baseline": 15,
+      "back_to_baseline": 48,
+      "different_worse_than_baseline": 1
+    }
+  },
+  "film_example": {
+    "iteration": 1717,
+    "game": "640b7f8ad38efedcc0d58915f81913512020504bee09b77b9e8592d94c1288e0",
+    "fen": "5Q2/5ppk/p1p1p2B/3r3P/P2b4/5q2/1P3P2/K5R1 w - - 0 36",
+    "played": [
+      "g1g7",
+      "d4g7",
+      "f8g7"
+    ],
+    "other_reply": [
+      "g1g7",
+      "h7h6",
+      "f8h8"
+    ],
+    "moves": {
+      "h6g7": {
+        "probability": 0.796427,
+        "visits": 60,
+        "q": 0.210711997
+      },
+      "g1g7": {
+        "probability": 0.122136,
+        "visits": 60,
+        "q": 0.932322022
+      }
+    },
+    "score": "(1 + q) / 2, where q is win minus loss"
+  }
+}

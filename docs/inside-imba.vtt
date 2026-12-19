@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:00.530 --> 00:00:02.879
+White can take this pawn with a bishop,
+
+00:00:02.879 --> 00:00:04.776
+or a rook. Which one wins the game?
+
+00:00:05.272 --> 00:00:07.122
+In this real game of self-play,
+
+00:00:07.122 --> 00:00:10.762
+Imba gave the bishop almost eighty percent of the probability.
+
+00:00:10.762 --> 00:00:13.614
+The rook got just twelve. Remember that rook.
+
+00:00:14.105 --> 00:00:16.300
+Imba starts with games from Lichess.
+
+00:00:16.300 --> 00:00:19.567
+We filter for strong human players with time to think.
+
+00:00:20.063 --> 00:00:22.033
+At each turn we hide the next move.
+
+00:00:22.033 --> 00:00:23.788
+The model learns to predict it,
+
+00:00:23.788 --> 00:00:26.123
+giving more weight to stronger players.
+
+00:00:26.605 --> 00:00:29.532
+Engine annotations teach it to estimate wins,
+
+00:00:29.532 --> 00:00:33.390
+draws and losses. It also predicts how much play remains.
+
+00:00:33.897 --> 00:00:37.290
+The square transformer represents all sixty-four squares,
+
+00:00:37.290 --> 00:00:41.449
+even empty ones. Three attention layers let them share information.
+
+00:00:41.938 --> 00:00:46.336
+A bishop moving two squares diagonally has the same offset wherever it
+
+00:00:46.336 --> 00:00:49.662
+starts. Imba learns a shared bias for that offset.
+
+00:00:50.147 --> 00:00:52.056
+These are actual learned weights.
+
+00:00:52.056 --> 00:00:55.848
+One head favors diagonals. Another favors straight lines.
+
+00:00:55.848 --> 00:00:58.489
+In a third, spot the eight knight jumps.
+
+00:00:58.980 --> 00:01:00.973
+Six layers read the game so far.
+
+00:01:00.973 --> 00:01:04.545
+Imba scores moves by connecting start and end squares.
+
+00:01:04.545 --> 00:01:08.346
+Four learned queries gather clues for evaluating the position.
+
+00:01:08.855 --> 00:01:12.399
+Next comes self-play. A quarter of games start from scratch.
+
+00:01:12.399 --> 00:01:15.896
+The others pick up human games at three different stages.
+
+00:01:16.397 --> 00:01:19.265
+Each round adds about six hundred and forty games.
+
+00:01:19.265 --> 00:01:21.709
+We mix fresh positions with recent ones.
+
+00:01:22.230 --> 00:01:26.202
+Back to the puzzle. Gumbel search adds randomness to the shortlist,
+
+00:01:26.202 --> 00:01:28.396
+giving less popular moves a chance.
+
+00:01:28.897 --> 00:01:31.857
+Search tests replies and cuts the field in half,
+
+00:01:31.857 --> 00:01:36.001
+repeatedly. This turn got two hundred and fifty-six simulations.
+
+00:01:36.522 --> 00:01:38.269
+The rook takes the pawn with check.
+
+00:01:38.269 --> 00:01:39.878
+Black's bishop takes the rook.
+
+00:01:39.878 --> 00:01:42.410
+White's queen takes the bishop. Checkmate.
+
+00:01:42.897 --> 00:01:45.225
+What if the king takes White's bishop instead?
+
+00:01:45.225 --> 00:01:47.574
+The queen slides to the corner.
+
+00:01:47.574 --> 00:01:49.617
+That's mate too. Both replies lose.
+
+00:01:50.105 --> 00:01:53.677
+How can Imba remember this? Cross entropy nudges it toward the
+
+00:01:53.677 --> 00:01:55.703
+probabilities search recommends.
+
+00:01:55.703 --> 00:01:58.532
+Here, almost all the weight goes to the rook.
+
+00:01:59.022 --> 00:02:03.660
+Preference transfer also rewards shifting probability toward better moves.
+
+00:02:03.660 --> 00:02:06.615
+Move ten percentage points from bishop to rook,
+
+00:02:06.615 --> 00:02:10.265
+and the estimated score rises by three point six points.
+
+00:02:10.772 --> 00:02:14.364
+We compare both predictions using the same saved scores.
+
+00:02:14.364 --> 00:02:19.903
+A penalty for large changes keeps one noisy estimate from steering the whole update.
+
+00:02:20.397 --> 00:02:22.615
+Position value gets a separate lesson.
+
+00:02:22.615 --> 00:02:25.036
+Half comes from the next eight half-moves,
+
+00:02:25.036 --> 00:02:27.002
+seen from the same player's side.
+
+00:02:27.002 --> 00:02:30.936
+The rest splits evenly between the current search and the result.
+
+00:02:31.438 --> 00:02:35.085
+Did it work? Version three recovered ground against Stockfish,
+
+00:02:35.085 --> 00:02:39.183
+but the gain is uncertain. Our earlier best score still stands.
+
+00:02:39.688 --> 00:02:44.034
+On unseen boards, some better choices disappear as training continues.
+
+00:02:44.034 --> 00:02:47.966
+Can Imba keep yesterday's discoveries while learning tomorrow's?
