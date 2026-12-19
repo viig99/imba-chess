@@ -125,7 +125,11 @@ def main():
     parser.add_argument("stage",choices=["initial","plateau","golden"])
     parser.add_argument("--seed",type=int,default=42)
     parser.add_argument("--iteration",type=int)
+    parser.add_argument("--baseline", type=int)
+    parser.add_argument("--ema-dir", type=Path)
     args = parser.parse_args()
+    if (args.baseline is None) != (args.ema_dir is None):
+        parser.error("pass --baseline and --ema-dir together")
     torch.set_num_threads(1)
     repo = load_repo_config(CFG.base_config)
     vocab = MoveVocab.load(repo.vocab.path)
@@ -138,23 +142,25 @@ def main():
         return bootstrap(games[test].numpy(),x[test].numpy())
     model = build_chess_model(build_hstu_chess_config(repo.model,move_vocab_size=len(vocab)),vocab=vocab).cuda()
     if args.stage == "golden":
-        from preference_campaign import START, ema
+        from preference_campaign import START, OUT as default_dir
+        baseline = args.baseline if args.baseline is not None else START
+        directory = args.ema_dir or default_dir
         if args.iteration is None:
             parser.error("golden requires --iteration")
 
         def prediction(i):
-            weights = torch.load(ema(i),map_location="cpu",weights_only=True)
+            weights = torch.load(directory / f"ema-{i:06}.pt",map_location="cpu",weights_only=True)
             model.load_state_dict(weights["model"])
             return predict(model,data)
 
-        start = prediction(START)
+        start = prediction(baseline)
         new = prediction(args.iteration)
         scale, gains = metrics(rows, start, new)
-        report = dict(iteration=args.iteration, baseline=START, inverse_temperature=scale,
+        report = dict(iteration=args.iteration, baseline=baseline, inverse_temperature=scale,
                       positions=int(test.sum()), games=int(games[test].unique().numel()),
                       **{k:interval(x) for k,x in gains.items()})
         print(report, flush=True)
-        atomic_json(ema(args.iteration).parent/f"golden-{args.iteration:06}.json", report)
+        atomic_json(directory/f"golden-{args.iteration:06}.json", report)
         return
     root = OUT/"pilot" if args.stage=="initial" else Path("artifacts/square768_v2/objectives")
     state = json.loads((root/"state.json").read_text())

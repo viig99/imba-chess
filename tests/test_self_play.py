@@ -1178,7 +1178,7 @@ def test_policy_only_default_configs():
     assert LearningConfig().auxiliary_value_lambda == .95
     for path in Path('config').glob('self_play*.toml'):
         assert load_config(path).learning.value_weight == 1
-        if path.name == "self_play_preference_v2.toml":
+        if path.name in {"self_play_preference_v2.toml", "self_play_preference_v3.toml"}:
             assert load_config(path).learning.auxiliary_value_weight == 0
         else:
             assert load_config(path).learning.auxiliary_value_weight > 0
@@ -1382,6 +1382,7 @@ def test_ema_tracks_weights_checkpoints_and_upgrades_resume(tmp_path):
     del settings["collection"]["inference_dtype"], settings["learning"]["ema_decay"]
     del settings["learning"]["value_search_source"]
     del settings["learning"]["preference_transfer"]
+    del settings["learning"]["value_future_mix"], settings["learning"]["value_future_plies"]
     for key in ("playout_cap", "full_search_probability", "fast_simulations", "fast_top_m",
                 "decided_value", "decided_plies", "carry_over_games", "fresh_games"):
         del settings["collection"][key]

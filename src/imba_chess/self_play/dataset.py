@@ -44,6 +44,25 @@ def _smoothed_search_wdl(game, decay, source="search_wdl"):
     return result
 
 
+def _future_wdl(targets, index, source, plies, outcome):
+    """Uniform mean of the next N searches in this mover's perspective.
+
+    The terminal result is absorbing and already in this mover's perspective.
+    Work on one full continuation before any packing or replay sampling.
+    """
+    available = min(plies, len(targets) - index - 1)
+    total = [(plies - available) * p for p in outcome]
+    for step in range(1, available + 1):
+        row = targets[index + step].get(source)
+        if row is None:
+            raise ValueError(f"value_future_mix requires recorded {source} at every future ply")
+        if step % 2:
+            row = row[::-1]
+        for j in range(3):
+            total[j] += row[j]
+    return [p / plies for p in total]
+
+
 def _policy_surprise(target, actor_logs):
     """KL(target || actor), removing stored FP32 normalization roundoff.
 
@@ -103,7 +122,9 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
         values.append([0.0, 0.0, 0.0])
         history.record_played_move(uci)
         board.push_uci(uci)
-    for uci, target in zip(game["moves"], game["targets"]):
+    mix = 0.0 if learning is None else learning.value_search_mix
+    future_mix = 0.0 if learning is None else learning.value_future_mix
+    for index, (uci, target) in enumerate(zip(game["moves"], game["targets"])):
         if target["move_uci"] != uci or target["move_id"] != move_vocab.encode(uci):
             raise ValueError("played move/target mismatch")
         expected = {move_vocab.encode(m.uci()) for m in board.legal_moves}
@@ -115,15 +136,17 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
         history.append_observed_position(board)
         outcome = outcome_wdl(game["outcome_white"], board.turn)
         outcomes.append(outcome)
-        mix = 0.0 if learning is None else learning.value_search_mix
+        value = [(1 - mix - future_mix) * z for z in outcome]
         if mix > 0:
-            # Lc0-style q_ratio: blend the result with this position's own
-            # side-to-move search WDL (not the smoothed auxiliary target).
             search = target.get(learning.value_search_source)
             if search is None:
                 raise ValueError(f"value_search_mix requires recorded {learning.value_search_source} at every ply")
-            outcome = [(1 - mix) * z + mix * q for z, q in zip(outcome, search)]
-        values.append(outcome)
+            value = [v + mix * q for v, q in zip(value, search)]
+        if future_mix > 0:
+            future = _future_wdl(game["targets"], index, learning.value_search_source,
+                                 learning.value_future_plies, outcome)
+            value = [v + future_mix * f for v, f in zip(value, future)]
+        values.append(value)
         history.record_played_move(uci)
         board.push_uci(uci)
     from .collector import terminal_outcome
@@ -159,8 +182,8 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
         policy=policies,
         actor_log_priors=[t.get("root_log_priors") for t in game["targets"]],
     )
-    if learning is not None and learning.value_search_mix > 0:
-        # Blended labels are never one-hot; keep the actual result per
+    if mix > 0 or future_mix > 0:
+        # Blended labels can be soft. Keep the actual result per
         # supervised position so win/loss and draw diagnostics stay meaningful.
         sample["outcome_target"] = outcomes
     if learning is not None and learning.preference_transfer:

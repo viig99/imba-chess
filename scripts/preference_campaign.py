@@ -18,7 +18,7 @@ from imba_chess.data.move_vocab import MoveVocab
 from imba_chess.data.self_play_store import atomic_json
 from imba_chess.model import build_chess_model, build_hstu_chess_config
 from imba_chess.optim import build_decay_param_groups
-from imba_chess.self_play.config import load_config
+from imba_chess.self_play.config import LearningConfig, load_config
 from imba_chess.self_play.evaluation import evaluate_pair_checkpoints
 from imba_chess.self_play.runtime import load_runtime, run_lock
 from imba_chess.self_play.seeds import file_hash, load_seeds
@@ -82,7 +82,7 @@ def fork():
             raise ValueError("Only the auxiliary value weight should change")
         saved = torch.load(state["checkpoint"], map_location="cpu", mmap=True, weights_only=False)
         if (saved["progress"] != state or saved["config_id"] != previous.identifier
-                or saved["learning_config"] != asdict(previous.learning)):
+                or LearningConfig(**saved["learning_config"]) != previous.learning):
             raise ValueError("Checkpoint and published phase disagree")
         repo = load_repo_config(previous.base_config)
         vocab = MoveVocab.load(repo.vocab.path)
@@ -107,15 +107,19 @@ def fork():
 
 
 def match(i):
+    paired_match(ema(i), ema(START), CONFIG, OUT / f"h2h-{i:06}.json")
+
+
+def paired_match(candidate, baseline, config, output):
     torch.set_num_threads(1)
-    cfg = load_config(CONFIG)
+    cfg = load_config(config)
     cfg = replace(cfg, collection=replace(cfg.collection, concurrent_games=16))
-    a, n = load_runtime(cfg, ema(i), "cuda")
-    b, m = load_runtime(cfg, ema(START), "cuda")
+    a, n = load_runtime(cfg, candidate, "cuda")
+    b, m = load_runtime(cfg, baseline, "cuda")
     result = evaluate_pair_checkpoints(
-        candidate=a, best=b, candidate_id=file_hash(ema(i)), best_id=file_hash(ema(START)),
+        candidate=a, best=b, candidate_id=file_hash(candidate), best_id=file_hash(baseline),
         seeds=load_seeds(SEEDS, "monitor"), config=cfg, max_positions=min(n, m),
-        output=OUT / f"h2h-{i:06}.json", pairs=200, adjudicate_limits=True)
+        output=output, pairs=200, adjudicate_limits=True)
     if result is None:
         raise RuntimeError("Incomplete match")
     print(result, flush=True)

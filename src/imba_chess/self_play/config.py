@@ -104,7 +104,7 @@ class LearningConfig:
     grad_clip: float = 1.0
     reuse: float = 2.0
     microbatch_tokens: int = 1024
-    # Main value label = (1 - mix) * game result + mix * this ply's search WDL.
+    # Current and future search weights. Remaining mass goes to the game result.
     value_search_mix: float = 0.0
     # The search WDL used by value_search_mix and the auxiliary TD targets:
     # "search_wdl" averages every simulation (under Gumbel, ~75% of them on moves
@@ -119,6 +119,8 @@ class LearningConfig:
     # next to the raw actor; 0 disables it. Collection always uses raw weights.
     ema_decay: float = 0.0
     preference_transfer: bool = False
+    value_future_mix: float = 0.0
+    value_future_plies: int = 8
 
     @property
     def auxiliary_value_lambdas(self):
@@ -141,6 +143,13 @@ class LearningConfig:
             raise ValueError("value_weight must be finite and nonnegative")
         if not math.isfinite(self.value_search_mix) or not 0 <= self.value_search_mix <= 1:
             raise ValueError("value_search_mix must be in [0, 1]")
+        if (type(self.value_future_mix) not in (int, float)
+                or not math.isfinite(self.value_future_mix)
+                or not 0 <= self.value_future_mix <= 1
+                or self.value_search_mix + self.value_future_mix > 1):
+            raise ValueError("value_future_mix and value_search_mix must be nonnegative and sum to at most 1")
+        if type(self.value_future_plies) is not int or self.value_future_plies < 1:
+            raise ValueError("value_future_plies must be a positive integer")
         if self.value_search_source not in ("search_wdl", "improved_wdl"):
             raise ValueError("value_search_source must be search_wdl or improved_wdl")
         if type(self.gradient_accumulation) is not int or self.gradient_accumulation < 1:
@@ -207,6 +216,10 @@ class SelfPlayConfig:
     @cached_property
     def identifier(self):
         settings = asdict(self)
+        # Preserve the identities of checkpoints predating multi-step labels.
+        if self.learning.value_future_mix == 0:
+            del settings["learning"]["value_future_mix"]
+            del settings["learning"]["value_future_plies"]
         if not self.learning.preference_transfer:
             del settings["learning"]["preference_transfer"]
         if self.collection.inference_dtype == "float32":
@@ -269,7 +282,7 @@ def load_config(path):
     ):
         raise ValueError("the fast search must be smaller than the full [search]")
     for section in (cfg.collection, cfg.replay, cfg.learning):
-        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("preference_transfer", "value_weight", "value_search_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
+        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("preference_transfer", "value_weight", "value_search_mix", "value_future_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
             raise ValueError("stage-2 sizes and learning settings must be positive")
     if not all(math.isfinite(v) for v in asdict(cfg.run).values()):
         raise ValueError("run settings must be finite")
