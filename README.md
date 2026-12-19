@@ -2,9 +2,9 @@
 
 Can a chess model keep a move it only found by looking ahead? Imba learns from human games, searches during self-play and trains on the differences between its first instinct and what it found.
 
-[![White to move. Bishop or rook? Watch how Imba learns chess.](docs/inside-imba.png)](Inside-Imba.mp4?raw=true)
+[![White to move. Bishop or rook? Watch how the chess model learns.](docs/inside-imba.png)](Inside-Imba.mp4?raw=true)
 
-**[Watch Inside Imba](Inside-Imba.mp4?raw=true)** · 2 min 50 s · 1080p with narration, captions and original music · [Text transcript with timestamps](docs/inside-imba.vtt) · [Earlier 38-second film](Inside-One-Move.mp4?raw=true)
+**[Watch How the Chess Model Learns](Inside-Imba.mp4?raw=true)** · 2 min 52 s · 1440p at 60 fps with narration, captions and original music · [Text transcript with timestamps](docs/inside-imba.vtt) · [Earlier 38-second film](Inside-One-Move.mp4?raw=true)
 
 ## Results through December 19, 2026
 
