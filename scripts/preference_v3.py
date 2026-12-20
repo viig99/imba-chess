@@ -111,10 +111,11 @@ def prepare():
             publish(src, state, saved, current, ema)
 
 
-def publish(src, state, saved, current, ema):
+def publish(src, state, saved, current, ema, *, destination=None):
     """Copy the complete state. Only destination paths and learning metadata change."""
-    run_dir = OUT / "rl"
-    with TemporaryDirectory(dir=OUT) as scratch:
+    destination = OUT if destination is None else destination
+    run_dir = destination / "rl"
+    with TemporaryDirectory(dir=destination) as scratch:
         tmp = Path(scratch) / "rl"
         for folder in ("stream", "replay"):
             shutil.copytree(src / folder, tmp / folder)
@@ -129,10 +130,10 @@ def publish(src, state, saved, current, ema):
         atomic_checkpoint(tmp / Path(state["checkpoint"]).name, saved)
         atomic_json(tmp / "state.json", state)
         shutil.copy2(ema, Path(scratch) / ema.name)
-        (Path(scratch) / ema.name).replace(OUT / ema.name)
+        (Path(scratch) / ema.name).replace(destination / ema.name)
         tmp.rename(run_dir)
-        sync_directory(OUT)
-    print("V3 initialized at optimizer step", saved["steps"], flush=True)
+        sync_directory(destination)
+    print(destination, "initialized at optimizer step", saved["steps"], flush=True)
 
 
 def evaluate(i, checkpoint):

@@ -189,6 +189,7 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
     if learning is not None and learning.preference_transfer:
         if any(p is None for p in sample["actor_log_priors"]):
             raise ValueError("preference transfer requires saved actor priors")
+        sample["preference_beta"] = learning.preference_beta
         sample["completed_q"] = [
             raw_completed_q(t["root_value"], t["root_log_priors"], t["visits"], t["qvalues"])
             for t in game["targets"]
@@ -242,6 +243,10 @@ def collate_self_play(samples):
     if any("completed_q" in s for s in samples):
         if not all("completed_q" in s for s in samples):
             raise ValueError("mixed preference transfer targets")
+        betas = {s.get("preference_beta", 10.0) for s in samples}
+        if len(betas) != 1:
+            raise ValueError("mixed preference coefficients in training batch")
+        batch["preference_beta"] = betas.pop()
         batch["completed_q"] = torch.tensor(
             [row + [0.] * (width - len(row)) for s in samples for row in s["completed_q"]],
             dtype=torch.float32,

@@ -40,7 +40,8 @@ def self_play_loss(output, batch, *, value_weight=1.0, auxiliary_value_weight=1.
         anchor = (student * (log_probs - log_p)).sum(-1)
         gain = (gain * has_policy).sum() / policy_count
         anchor = (anchor * has_policy).sum() / policy_count
-        weighted_policy_loss = 0.5 * (policy_loss + anchor - 10.0 * gain)
+        beta = batch.get("preference_beta", 10.0)
+        weighted_policy_loss = 0.5 * (policy_loss + anchor - beta * gain)
         preference_metrics = dict(policy_expected_gain=gain, policy_anchor_kl=anchor)
     value_logits = output["value_logits"].index_select(0, indices).float()
     wdl = batch["value_target"].to(logits.device).index_select(0, indices).float()

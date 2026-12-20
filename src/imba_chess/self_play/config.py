@@ -121,6 +121,8 @@ class LearningConfig:
     preference_transfer: bool = False
     value_future_mix: float = 0.0
     value_future_plies: int = 8
+    # Scale only the explicit quality gain. V1 through V3 hard-coded 10.
+    preference_beta: float = 10.0
 
     @property
     def auxiliary_value_lambdas(self):
@@ -156,6 +158,11 @@ class LearningConfig:
             raise ValueError("gradient_accumulation must be a positive integer")
         if type(self.preference_transfer) is not bool:
             raise ValueError("preference_transfer must be boolean")
+        if (type(self.preference_beta) not in (float, int)
+                or not math.isfinite(self.preference_beta) or self.preference_beta <= 0):
+            raise ValueError("preference_beta must be finite and positive")
+        if not self.preference_transfer and self.preference_beta != 10.0:
+            raise ValueError("preference_beta requires preference_transfer")
         if self.preference_transfer and self.policy_surprise_enabled:
             raise ValueError("preference transfer requires uniform policy weights")
         if type(self.policy_surprise_enabled) is not bool:
@@ -216,6 +223,11 @@ class SelfPlayConfig:
     @cached_property
     def identifier(self):
         settings = asdict(self)
+        # Preserve legacy identifiers, including V3 optimizer checkpoints.
+        if self.learning.preference_beta == 10.0:
+            del settings["learning"]["preference_beta"]
+        else:
+            settings["learning"]["preference_beta"] = float(self.learning.preference_beta)
         # Preserve the identities of checkpoints predating multi-step labels.
         if self.learning.value_future_mix == 0:
             del settings["learning"]["value_future_mix"]
