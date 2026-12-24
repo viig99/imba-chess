@@ -26,6 +26,9 @@ use crate::gumbel::NodeStats;
 use crate::leaf_eval::LeafEvaluation;
 use crate::terminal::{repetition_hash, terminal, terminal_value};
 
+// Preserve the tree API spelling for opaque Python handles after PyO3 0.27.
+type PyObject = Py<PyAny>;
+
 const NONE: u32 = u32::MAX;
 
 /// GumbelConfig, read once per search.
@@ -135,7 +138,7 @@ fn initialize(
     own: bool,
 ) -> PyResult<(Evaluation, NodeStats, f64, Option<[f64; 3]>)> {
     let floors = config.floors();
-    let (kept, mut stats, value, wdl) = if let Ok(native) = evaluation.downcast::<LeafEvaluation>() {
+    let (kept, mut stats, value, wdl) = if let Ok(native) = evaluation.cast::<LeafEvaluation>() {
         // Native decode results validate and build their stats in one call.
         let leaf = native.get();
         let stats = leaf.node_stats(config.minimax_weight, floors)?;

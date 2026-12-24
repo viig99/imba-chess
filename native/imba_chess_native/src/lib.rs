@@ -15,7 +15,8 @@ pub mod leaf_eval;
 pub mod move_projector;
 pub mod terminal;
 
-#[pymodule]
+// Wave staging assumes Python callers are serialized by the GIL.
+#[pymodule(gil_used = true)]
 fn imba_chess_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     enums::register(m)?;
     bitboard::register(m)?;

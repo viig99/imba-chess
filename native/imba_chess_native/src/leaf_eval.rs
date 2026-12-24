@@ -77,21 +77,26 @@ impl LegalSet {
 }
 
 fn writable<'a>(
-    py: Python<'a>,
+    _py: Python<'a>,
     buffer: &'a PyBuffer<i64>,
 ) -> PyResult<&'a [std::cell::Cell<i64>]> {
-    buffer
-        .as_mut_slice(py)
-        .ok_or_else(|| PyValueError::new_err("staging buffer must be writable and C-contiguous"))
+    let ptr = buffer.as_slice_ptr().filter(|_| !buffer.readonly())
+        .ok_or_else(|| PyValueError::new_err("staging buffer must be writable and C-contiguous"))?;
+    // SAFETY: PyBuffer checks alignment and type and keeps the export alive.
+    // The caller owns this CPU staging wave until upload. Cell permits aliasing
+    // across Python callbacks without claiming an exclusive slice.
+    Ok(unsafe { &*(ptr.as_ptr() as *const [std::cell::Cell<i64>]) })
 }
 
 fn readable<'a>(
-    py: Python<'a>,
+    _py: Python<'a>,
     buffer: &'a PyBuffer<f32>,
 ) -> PyResult<&'a [pyo3::buffer::ReadOnlyCell<f32>]> {
-    buffer
-        .as_slice(py)
-        .ok_or_else(|| PyValueError::new_err("result buffer must be C-contiguous"))
+    let ptr = buffer.as_slice_ptr()
+        .ok_or_else(|| PyValueError::new_err("result buffer must be C-contiguous"))?;
+    // SAFETY: the wave readback has completed before evaluation. The typed
+    // export lives for 'a and ReadOnlyCell is transparent over f32.
+    Ok(unsafe { &*(ptr.as_ptr() as *const [pyo3::buffer::ReadOnlyCell<f32>]) })
 }
 
 /// Writes board features and legal ids of one wave into the packed host buffer.
@@ -200,7 +205,7 @@ impl WaveStager {
             }
             if let Some(chain) = chain {
                 let base = l.ancestors + row * l.ancestor_capacity;
-                if let Ok(list) = chain.downcast::<PyList>() {
+                if let Ok(list) = chain.cast::<PyList>() {
                     for (j, item) in list.iter().enumerate() {
                         out[base + j].set(item.extract()?);
                     }

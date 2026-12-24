@@ -205,7 +205,7 @@ impl Rank {
 
 // ── Square ─────────────────────────────────────────────────────────────────
 
-#[pyclass(frozen, eq, hash, ord)]
+#[pyclass(frozen, eq, hash, from_py_object, ord)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Square(pub cozy_chess::Square);
 

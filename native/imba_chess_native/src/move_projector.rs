@@ -177,7 +177,7 @@ impl MoveProjector {
         let mut entries: Vec<ProjectionEntry> = Vec::with_capacity(move_token_to_id.len());
         for (key, value) in move_token_to_id.iter() {
             let py_uci = key
-                .downcast::<PyString>()
+                .cast::<PyString>()
                 .map_err(|_| PyValueError::new_err(format!("invalid UCI move: {}", key)))?;
             let uci = py_uci.to_str()?.to_owned();
             let mv = uci

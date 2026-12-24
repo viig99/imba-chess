@@ -3,14 +3,11 @@ name = "imba-chess"
 version = "0.1.0"
 description = "Dataset and training utilities for high-elo chess modeling."
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.16"
 dependencies = [
   "datasets>=2.20.0",
   "python-chess>=1.999",
-  "tomli>=2.0.0; python_version < '3.11'",
-  # Torch 2.14 is known-good with training block-mask construction kept
-  # outside the compiled model graph (see scripts/train.py).
-  "torch>=2.14,<2.15",
+  "torch>=2.16,<2.17",
   "pytorch-ignite",
   "attn_gym",
   "tensorboard",
@@ -49,8 +46,8 @@ markers = ["extended: compiler/device integration and broad randomized sweeps (r
 pythonpath = ["."]
 
 [[tool.uv.index]]
-name = "pytorch-cu130"
-url = "https://download.pytorch.org/whl/cu130"
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
 explicit = true
 
 [[tool.uv.index]]
@@ -60,7 +57,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+  { index = "pytorch-cu132", marker = "sys_platform == 'linux'" },
   { index = "pytorch-cpu", marker = "sys_platform == 'darwin'" },
 ]
 imba-chess-native = { path = "native/imba_chess_native" }

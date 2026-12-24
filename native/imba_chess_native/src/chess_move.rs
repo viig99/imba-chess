@@ -5,7 +5,7 @@ use crate::enums::{Piece, Square};
 
 // ── Move ───────────────────────────────────────────────────────────────────
 
-#[pyclass(frozen, eq, hash, name = "Move")]
+#[pyclass(frozen, eq, hash, from_py_object, name = "Move")]
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ChessMove(pub cozy_chess::Move);
 
