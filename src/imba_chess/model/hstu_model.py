@@ -244,11 +244,9 @@ class _SquareAttentionBlock(nn.Module):
         boards, squares, dim = x.shape
         qkv = self.qkv(self.attn_norm(x))
         qkv = qkv.view(boards, squares, 3, self.num_heads, dim // self.num_heads)
-        # permute+unbind leaves q/k/v as non-contiguous views sharing one
-        # buffer, which caused a stride mismatch between torch.compile's
-        # fake kernel and the real one; materializing avoids that (cheap at
-        # this size: 64 squares).
-        q, k, v = (t.contiguous() for t in qkv.permute(2, 0, 3, 1, 4).unbind(0))
+        # SDPA accepts the packed projection's strides. Keep the head
+        # dimension contiguous and share storage across Q, K and V.
+        q, k, v = qkv.permute(2, 0, 3, 1, 4).unbind(0)
         bias = self.relative_bias().to(q.dtype) if self.relative_bias is not None else None
         attn = F.scaled_dot_product_attention(q, k, v, attn_mask=bias)
         attn = attn.transpose(1, 2).reshape(boards, squares, dim)

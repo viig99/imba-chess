@@ -5,6 +5,48 @@ On an RTX 5070 Ti, the same mixed replay workload took 179 ms per optimizer
 step, down from 260 ms. That saves 81 ms per update, or 31% of the time.
 The network, search budget and training objectives stayed the same.
 
+## Square attention on PyTorch 2.16
+
+Each of the three square blocks projects query, key and value together.
+Attention now reads three views of that GPU buffer directly. The last
+dimension stays contiguous. This removes nine copies per encoder pass
+without changing the weights or checkpoint format.
+
+These matched RTX 5070 Ti runs compare the same Rust replay stack at
+`99e515e` with just this layout change. The earlier loader timings below
+come from a separate benchmark.
+
+| Workload | With copies | Shared buffer |
+|---|---:|---:|
+| BF16 encoder, CUDA graph replay, 32 boards | 94.55 µs | 85.58 µs |
+| BF16 encoder, CUDA graph replay, 1,024 boards | 997.58 µs | 902.90 µs |
+| Supervised GPU step, 16,376 tokens | 133.63 ms | 130.73 ms |
+| RL learner update including replay | 185.02 ms | 183.00 ms |
+| Self-play neural evaluations per second | 87,732 | 87,866 |
+| Self-play positions searched per second | 422.6 | 428.0 |
+| Usable positions from completed games per second | 244.6 | 243.3 |
+
+The supervised comparison reused one packed batch of 214 games and
+measured 40 warm steps per layout across two runs each. GPU throughput
+rose from 122,550 to 125,262 tokens per second. Peak allocated memory stayed
+near 9.65 GiB. This excludes input stalls. The RL medians use ten
+alternating three-update blocks per layout on the same 8,405 supervised
+positions. The small learner gain varied across blocks.
+
+Collection used actor 2451, three workers, 96 concurrent games and 256
+full-search simulations. Each layout ran three 22-second windows after
+warmup. Games crossing a window boundary affect completed counts. The
+results show no clear overall collection gain. On the replay sample,
+compiled BF16 legal-move and outcome probabilities matched exactly.
+Floating-point intermediates and training trajectories can still differ.
+
+The profiler showed that PyTorch already fused residual additions with
+normalization. Sharing QKV storage reduced the 32-board encoder from 45
+to 36 GPU operations. Caching the relative bias as well saved another
+3.4 µs at 32 boards but cost 12.7 µs at 1,024. Adding a first-layer QKV
+lookup to that combination changed the highest-probability legal move on
+138 of the 8,405 replay positions. Neither cache is enabled.
+
 ## Supervised pretraining
 
 The CPU prepares the next games while the GPU trains on an earlier batch.
