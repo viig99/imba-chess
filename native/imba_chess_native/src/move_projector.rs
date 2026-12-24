@@ -46,7 +46,7 @@ pub struct MoveProjector {
 }
 
 /// Table slot of a move: 64 x 64 squares x (no promotion + six piece kinds).
-fn slot(mv: cozy_chess::Move) -> usize {
+pub(crate) fn slot(mv: cozy_chess::Move) -> usize {
     let promotion = mv.promotion.map_or(0, |piece| piece as usize + 1);
     (mv.from as usize * 64 + mv.to as usize) * 7 + promotion
 }
@@ -60,7 +60,7 @@ const TABLE_SLOTS: usize = 64 * 64 * 7;
 /// speak the king-destination form, so rewrite the destination to the castled
 /// king file, taken from the direction of the rook rather than a fixed table.
 /// Every other move is already canonical.
-fn lookup_move(board: &cozy_chess::Board, mv: cozy_chess::Move) -> cozy_chess::Move {
+pub(crate) fn lookup_move(board: &cozy_chess::Board, mv: cozy_chess::Move) -> cozy_chess::Move {
     let is_castle = board.piece_on(mv.from) == Some(cozy_chess::Piece::King)
         && board.color_on(mv.to) == Some(board.side_to_move());
     if !is_castle {

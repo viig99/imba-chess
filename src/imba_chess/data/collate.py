@@ -12,7 +12,7 @@ def _require_torch():
     return torch
 
 
-def collate_jagged_batch(batch: List[EventSequence]) -> JaggedBatch:
+def collate_jagged_batch(batch: List[EventSequence], *, packed_pieces=None) -> JaggedBatch:
     """Flatten event sequences into jagged tensors with seq_lens/seq_offsets."""
     if not batch:
         raise ValueError("collate_jagged_batch received an empty batch")
@@ -56,7 +56,8 @@ def collate_jagged_batch(batch: List[EventSequence]) -> JaggedBatch:
                     f"but seq_token_id length {seq_len}"
                 )
         seq_lens.append(seq_len)
-        flat_piece_ids.extend(piece_ids)
+        if packed_pieces is None:
+            flat_piece_ids.extend(piece_ids)
         for key in scalar_keys:
             flat_scalars[key].extend(sample[key])
         for key in per_game_scalar_keys:
@@ -74,7 +75,8 @@ def collate_jagged_batch(batch: List[EventSequence]) -> JaggedBatch:
         "total_tokens": offsets[-1],
         "seq_lens": torch.tensor(seq_lens, dtype=torch.long),
         "seq_offsets": torch.tensor(offsets, dtype=torch.long),
-        "piece_ids": torch.tensor(flat_piece_ids, dtype=torch.long),
+        "piece_ids": (torch.tensor(flat_piece_ids, dtype=torch.long)
+                      if packed_pieces is None else packed_pieces),
     }
 
     for key in scalar_keys:

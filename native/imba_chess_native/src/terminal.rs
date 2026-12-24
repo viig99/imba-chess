@@ -63,7 +63,7 @@ fn insufficient_material_for(board: &cozy_chess::Board, color: cozy_chess::Color
     true
 }
 
-fn insufficient_material(board: &cozy_chess::Board) -> bool {
+pub(crate) fn insufficient_material(board: &cozy_chess::Board) -> bool {
     insufficient_material_for(board, cozy_chess::Color::White)
         && insufficient_material_for(board, cozy_chess::Color::Black)
 }

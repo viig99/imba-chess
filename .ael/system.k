@@ -27,7 +27,9 @@ ael.Component("native_extension") {
     statement = "Exports the native board and tree primitives through the Python extension used by the runtime."
     uses = [ref.component("chess_core"), ref.component("native_search")]
 }
-impl.Bind(ref.component("native_extension")) {owns = [impl.glob("native/imba_chess_native/src/lib.rs")]}
+impl.Bind(ref.component("native_extension")) {
+    owns = [impl.glob("native/imba_chess_native/src/lib.rs"), impl.glob("native/imba_chess_native/src/replay.rs")]
+}
 
 ael.Component("data") {
     uses = [ref.component("inference"), ref.component("runtime")]

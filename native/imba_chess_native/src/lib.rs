@@ -13,6 +13,7 @@ pub mod gumbel;
 pub mod gumbel_tree;
 pub mod leaf_eval;
 pub mod move_projector;
+mod replay;
 pub mod terminal;
 
 // Wave staging assumes Python callers are serialized by the GIL.
@@ -29,6 +30,7 @@ fn imba_chess_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     leaf_eval::register(m)?;
     move_projector::register(m)?;
     terminal::register(m)?;
+    replay::register(m)?;
     board_state::register(m)?;
     Ok(())
 }

@@ -59,7 +59,7 @@ impl Partials {
 /// math.fsum: the correctly rounded (half-even) sum. Search sums (prior
 /// probabilities, softmax weights, probability-weighted Q) take the exact
 /// fixed-point path; anything else falls back to expansion summation.
-fn fsum<I: Iterator<Item = f64> + Clone>(values: I) -> f64 {
+pub(crate) fn fsum<I: Iterator<Item = f64> + Clone>(values: I) -> f64 {
     match fixed_point_sum(values.clone()) {
         Some(sum) => sum,
         None => expansion_sum(values),
