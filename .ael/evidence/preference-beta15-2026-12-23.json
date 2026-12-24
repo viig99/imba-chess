@@ -1,0 +1,780 @@
+{
+  "as_of": "2026-12-23",
+  "status": "Interim snapshot at the study pause. Later results belong in a separate comparison.",
+  "units": "WDL is wins, draws, losses for the candidate. Percentages ending in pct are absolute rates. Score changes, contributions and lifts are in percentage points. Score is win probability plus half draw probability. Estimate triples are mean, lower and upper 95% bounds. Counts are integers or means across fitted copies. Intervals are per comparison with no multiplicity adjustment.",
+  "limits": "Offline evaluations use paired game resampling, conditional on fitted copies and fixed engine labels. Later games are held out from these fits. Different subsets can overlap. Neither repeated fits nor the raw and EMA views are independent replications. Offline changes do not measure playing strength.",
+  "online": {
+    "handoff": {
+      "iteration": 2451,
+      "phase": "collect",
+      "checkpoint": "artifacts/preference-beta15/long/rl/state-002451-collect-000102834.pt",
+      "config_id": "dc3728aff432852c656093b9aff0b3e9b667c477cbe0a8d07e3f2cd3a8229821",
+      "actor_id": "bfd52a1483bd0283d1cd65b975034305da8e77bb6257e0338c5084cb74ae0d70",
+      "stream_identity": "df457d4d3f0749ff4e15f1ecd2489c170ded8dc569785bff66785e555681cdde",
+      "markers": ["artifacts/preference-beta15/long/STOP", "artifacts/preference-beta15/long/paused-002451.marker"]
+    },
+    "identities": {
+      "2151": "e8c4f3083744667b7a985e5ae9f7dbaed178c2bd14d97c27b3f2fbaab1e8e628",
+      "1601": "f11dd6a6c84f07e40c83dc5a6d094ff0c5cdb1bebd64cf13e9cc01ee3fa9428d",
+      "openings": "056a758b50959f533adfd4adfc2b762778e612d2829c22b9989411247149e48d",
+      "1951": "866253c336982a9f4a34ba43f0510ba47cc24fe98f0e977a888e5b01e72c1f1b",
+      "2051": "8c092cb7b21056d82dbd665bdc4f51a8e2e53b4c70403ba5cedf34cf1fb9c1de",
+      "2126": "a56944c1815cb70436e7699f437363844fcc425253cc466de4caa1668b012692",
+      "2301": "e3c9f9e4090cfb61bc0010e21add515b2e59bd174e8350468e4f8db954b1cedc",
+      "2451": "f41864d2fdeb2710c5557806aba9ab1220d1356342696c1100e0e371924431a9",
+      "engine": "cdf2684a2474bd418b846f7f584c0102fd0063ed43ee3962320879e7b68a58d0",
+      "model_config": "04054aacaecbc797d2294f896e1d99d195b308c76774d7d52e40b1fa383c1282"
+    },
+    "golden_protocol": "EMA minus 2126, 3520 positions from 704 games. Percentage points, converted once from stored fractions. Absolute is mean move score, residual subtracts the temperature control, top1 scores the chosen move and positive value_error_reduction means less error.",
+    "golden_pp": {
+      "2136": {
+        "absolute": [0.1727, 0.1373, 0.2086],
+        "residual": [0.0617, 0.0264, 0.0967],
+        "top1": [0.0796, -0.0834, 0.2412],
+        "value_error_reduction": [-0.0222, -0.0676, 0.0226]
+      },
+      "2151": {
+        "absolute": [0.2362, 0.1788, 0.2953],
+        "residual": [0.1241, 0.0661, 0.1823],
+        "top1": [-0.0478, -0.2975, 0.1993],
+        "value_error_reduction": [-0.1306, -0.1981, -0.0604]
+      },
+      "2176": {
+        "absolute": [0.2597, 0.1924, 0.3265],
+        "residual": [0.1708, 0.1033, 0.2376],
+        "top1": [-0.0319, -0.2715, 0.2154],
+        "value_error_reduction": [-0.0916, -0.1737, -0.0072]
+      },
+      "2201": {
+        "absolute": [0.2661, 0.1948, 0.3422],
+        "residual": [0.1603, 0.088, 0.2355],
+        "top1": [-0.2142, -0.4701, 0.0398],
+        "value_error_reduction": [-0.0621, -0.1482, 0.0278]
+      },
+      "2226": {
+        "absolute": [0.2889, 0.2104, 0.371],
+        "residual": [0.2109, 0.1325, 0.2933],
+        "top1": [-0.0936, -0.3566, 0.1719],
+        "value_error_reduction": [-0.0113, -0.1044, 0.0839]
+      },
+      "2251": {
+        "absolute": [0.2408, 0.1565, 0.3255],
+        "residual": [0.2283, 0.1441, 0.3127],
+        "top1": [-0.1672, -0.4544, 0.1099],
+        "value_error_reduction": [-0.1004, -0.1967, -0.0009]
+      },
+      "2276": {
+        "absolute": [0.2618, 0.1758, 0.3525],
+        "residual": [0.2501, 0.1645, 0.3406],
+        "top1": [-0.11, -0.4104, 0.1873],
+        "value_error_reduction": [-0.0621, -0.1619, 0.0394]
+      },
+      "2301": {
+        "absolute": [0.2807, 0.1944, 0.3703],
+        "residual": [0.2766, 0.1905, 0.3661],
+        "top1": [0.0631, -0.2255, 0.3547],
+        "value_error_reduction": [-0.0696, -0.1656, 0.0271]
+      },
+      "2326": {
+        "absolute": [0.2064, 0.1155, 0.2972],
+        "residual": [0.2273, 0.1364, 0.3175],
+        "top1": [0.0081, -0.2405, 0.2664],
+        "value_error_reduction": [-0.155, -0.2658, -0.0451]
+      },
+      "2351": {
+        "absolute": [0.2767, 0.1839, 0.3718],
+        "residual": [0.2437, 0.1515, 0.3382],
+        "top1": [-0.0179, -0.2975, 0.2501],
+        "value_error_reduction": [-0.046, -0.1472, 0.0591]
+      },
+      "2376": {
+        "absolute": [0.3351, 0.2364, 0.4309],
+        "residual": [0.3055, 0.2064, 0.4015],
+        "top1": [-0.0601, -0.3493, 0.2219],
+        "value_error_reduction": [-0.0201, -0.123, 0.0863]
+      },
+      "2401": {
+        "absolute": [0.3349, 0.2397, 0.4349],
+        "residual": [0.3141, 0.2193, 0.4138],
+        "top1": [0.2208, -0.0863, 0.5156],
+        "value_error_reduction": [0.112, -0.0015, 0.2321]
+      },
+      "2426": {
+        "absolute": [0.3615, 0.263, 0.4601],
+        "residual": [0.3714, 0.273, 0.4703],
+        "top1": [0.0681, -0.2414, 0.3671],
+        "value_error_reduction": [0.0269, -0.0912, 0.1415]
+      },
+      "2451": {
+        "absolute": [0.3596, 0.2602, 0.4573],
+        "residual": [0.4215, 0.3215, 0.5191],
+        "top1": [0.158, -0.125, 0.4355],
+        "value_error_reduction": [0.0053, -0.1168, 0.1176]
+      }
+    },
+    "paired_protocol": "200 shared openings, colors swapped, 256 Gumbel simulations, zero root noise, no adjudications. Each digit is the candidate's total half-points for one opening, from 0 to 4. Intervals resample 200 opening pairs 10000 times using random.Random(42).choices and sorted indices 250 and 9750.",
+    "paired": {
+      "2151_vs_1601": {
+        "wdl": [164, 76, 160],
+        "score_pct": [50.5, 47.375, 53.5],
+        "half_points_per_pair": "23402224232224321021232202220222222222220231222222320222212223222320222223212324022322204221243220123322233212222221120220232322244412222040232302220222222322212422223224222224112122422122322221213332"
+      },
+      "2151_vs_1951": {
+        "wdl": [157, 66, 177],
+        "score_pct": [47.5, 44.5, 50.5],
+        "half_points_per_pair": "22302210223022321323232232223322222222320131222221222122222122442221212213232311121222204222121412024232220113222211102322222222242021222022302422122142022122212232221222212222101242401122112222342322"
+      },
+      "2151_vs_2051": {
+        "wdl": [173, 67, 160],
+        "score_pct": [51.625, 48.5, 54.75],
+        "half_points_per_pair": "24322424232222324122222202224222222222121141222223223223024221442221222212232230221422221232202222224042234222222214320322222222132132222204224202120342022122122202220222222222421032132422312422222222"
+      },
+      "2151_vs_2126": {
+        "wdl": [165, 63, 172],
+        "score_pct": [49.125, 45.875, 52.25],
+        "half_points_per_pair": "24422202212222223123212222222222202222122232322221320201222221222422202222242331322022202202223203222342222232022232300421222122142222222040314242122242122322332002222222222422113320222212211422221322"
+      },
+      "2301_vs_2126": {
+        "wdl": [157, 76, 167],
+        "score_pct": [48.75, 45.5, 52],
+        "half_points_per_pair": "22212212212422224224232221212122220222122323122222022022220222222322222233332224121122201222222310222122224222212213100222320222103133333204224312422212102220412412221222232322032112342032222223240214"
+      },
+      "2301_vs_2151": {
+        "wdl": [162, 63, 175],
+        "score_pct": [48.375, 45.25, 51.625],
+        "half_points_per_pair": "02242231212321220322230212224222212222221233122222022220212220342422222230222311121322200002142332022222222221222220131321320322201102222424222432022132032422222212222221222322131222442122342222233222"
+      },
+      "2451_vs_2126": {
+        "wdl": [158, 66, 176],
+        "score_pct": [47.75, 44.625, 50.875],
+        "half_points_per_pair": "12202430212122323423222222220222223222222322022222221324212222242420222202322222221322231222222022222012224022202231011322222222224013222000214232324322002322221312222220232121213232222022223420222022"
+      },
+      "2451_vs_2301": {
+        "wdl": [149, 73, 178],
+        "score_pct": [46.375, 43.25, 49.375],
+        "half_points_per_pair": "32212430242112321322212232220222222222222112022221011301212222222024232213222120221412240302202232222412224112222222211122122222220222222022132222222212122324222412223220212224140240122022123122122022"
+      }
+    },
+    "sf2600_protocol": "512 Gumbel simulations, Stockfish Elo 2600 at 40000 nodes, 15 batches of 50 games in seed order 1042 through 1056. Each batch has 25 games per color. 1951 precedes the fork. Exploratory differences resample matched batches 100000 times with numpy.default_rng(2451).",
+    "sf2600": {
+      "1951": {
+        "wdl": [360, 219, 171],
+        "score_pct": 62.6,
+        "source": "Aggregate only, before the beta 15 fork. Excluded from batch intervals."
+      },
+      "2151": {
+        "wdl": [374, 199, 177],
+        "score_pct": 63.133333,
+        "batch_wdl": [
+          [24, 13, 13],
+          [17, 17, 16],
+          [25, 11, 14],
+          [21, 12, 17],
+          [27, 14, 9],
+          [32, 10, 8],
+          [21, 18, 11],
+          [29, 8, 13],
+          [17, 19, 14],
+          [28, 12, 10],
+          [28, 10, 12],
+          [25, 16, 9],
+          [17, 18, 15],
+          [28, 13, 9],
+          [35, 8, 7]
+        ]
+      },
+      "2301": {
+        "wdl": [364, 207, 179],
+        "score_pct": 62.333333,
+        "batch_wdl": [
+          [23, 14, 13],
+          [25, 12, 13],
+          [22, 12, 16],
+          [33, 9, 8],
+          [26, 13, 11],
+          [25, 16, 9],
+          [24, 14, 12],
+          [25, 13, 12],
+          [18, 19, 13],
+          [25, 13, 12],
+          [29, 12, 9],
+          [14, 18, 18],
+          [26, 12, 12],
+          [27, 17, 6],
+          [22, 13, 15]
+        ]
+      },
+      "2451": {
+        "wdl": [372, 195, 183],
+        "score_pct": 62.6,
+        "batch_wdl": [
+          [23, 19, 8],
+          [21, 12, 17],
+          [21, 12, 17],
+          [25, 10, 15],
+          [28, 14, 8],
+          [30, 10, 10],
+          [25, 10, 15],
+          [27, 15, 8],
+          [21, 19, 10],
+          [23, 11, 16],
+          [27, 13, 10],
+          [22, 13, 15],
+          [26, 11, 13],
+          [23, 12, 15],
+          [30, 14, 6]
+        ]
+      }
+    },
+    "sf2600_difference_pp": {
+      "2301_vs_2151": [-0.8, -6.2, 4.533333],
+      "2451_vs_2301": [0.266667, -4, 4.533333],
+      "2451_vs_2151": [-0.533333, -3.933333, 2.8]
+    }
+  },
+  "ranking": {
+    "protocol": "Matched replay at 2126 and 2301. EMA after 384 updates, 3520 golden positions in 704 games reused across starts. Score changes in percentage points versus beta 15. Ranking requires 16 visits on both moves and a search gap of at least 5 points. The relaxed rule keeps 16 visits on the proposed move and requires at least one on the old move.",
+    "delta_first_pp": {
+      "ranking": [-0.010504, -0.037018, 0.009844],
+      "preservation": [-0.007607, -0.025228, 0.006401],
+      "both": [-0.008253, -0.040449, 0.020513]
+    },
+    "relaxed_counts": 29855,
+    "relaxed_vs_beta15_pp": {"net": [-0.007749, -0.035499, 0.019541], "weighted": [-0.061942, -0.068202, -0.056127]},
+    "relaxed_vs_ranking_first_pp": [0.002756, -0.020827, 0.030498],
+    "newly_eligible_supported": 139,
+    "adopted": {"beta15": 4, "ranking": 5, "relaxed": 5}
+  },
+  "retention": {
+    "protocol": "Separate two-pass lesson study. Taught copies saw the lesson games, matched copies skipped them. Count exact adoptions on supported corrections where the starting raw learner still chose the original move. Follow the same boards through 400 subsequent updates. Late adoptions can mask the loss of previously adopted moves.",
+    "results": {
+      "2301": {
+        "raw": {
+          "eligible": 2069,
+          "checkpoints": {
+            "0": {
+              "taught": 207,
+              "skipped": 44,
+              "choice_lift": [7.878202, 6.621219, 9.147259],
+              "quality_lift": [5.430401, 4.589063, 6.288166],
+              "learned": 207,
+              "kept": 207,
+              "back": 0,
+              "other": 0,
+              "late": 0
+            },
+            "50": {
+              "taught": 202,
+              "skipped": 62,
+              "choice_lift": [6.766554, 5.712748, 7.818743],
+              "quality_lift": [4.546399, 3.767708, 5.353678],
+              "learned": 207,
+              "kept": 149,
+              "back": 56,
+              "other": 2,
+              "late": 53
+            },
+            "100": {
+              "taught": 198,
+              "skipped": 62,
+              "choice_lift": [6.573224, 5.49599, 7.670259],
+              "quality_lift": [4.384679, 3.652907, 5.159964],
+              "learned": 207,
+              "kept": 140,
+              "back": 63,
+              "other": 4,
+              "late": 58
+            },
+            "200": {
+              "taught": 192,
+              "skipped": 64,
+              "choice_lift": [6.186564, 5.177229, 7.27543],
+              "quality_lift": [4.073369, 3.373174, 4.878481],
+              "learned": 207,
+              "kept": 129,
+              "back": 73,
+              "other": 5,
+              "late": 63
+            },
+            "400": {
+              "taught": 184,
+              "skipped": 88,
+              "choice_lift": [4.639923, 3.738285, 5.594099],
+              "quality_lift": [3.173949, 2.553323, 3.849248],
+              "learned": 207,
+              "kept": 120,
+              "back": 79,
+              "other": 8,
+              "late": 64
+            }
+          }
+        },
+        "ema": {
+          "eligible": 2224,
+          "checkpoints": {
+            "0": {
+              "taught": 89,
+              "skipped": 45,
+              "choice_lift": [1.978417, 1.404113, 2.609134],
+              "quality_lift": [1.272999, 0.8675, 1.718482],
+              "learned": 89,
+              "kept": 89,
+              "back": 0,
+              "other": 0,
+              "late": 0
+            },
+            "50": {
+              "taught": 134,
+              "skipped": 57,
+              "choice_lift": [3.46223, 2.673767, 4.281939],
+              "quality_lift": [2.486578, 1.955409, 3.042707],
+              "learned": 89,
+              "kept": 88,
+              "back": 0,
+              "other": 1,
+              "late": 46
+            },
+            "100": {
+              "taught": 171,
+              "skipped": 68,
+              "choice_lift": [4.631295, 3.764154, 5.522606],
+              "quality_lift": [3.279272, 2.662597, 3.913136],
+              "learned": 89,
+              "kept": 87,
+              "back": 1,
+              "other": 1,
+              "late": 84
+            },
+            "200": {
+              "taught": 221,
+              "skipped": 83,
+              "choice_lift": [6.205036, 5.181818, 7.261667],
+              "quality_lift": [4.257846, 3.560489, 4.968354],
+              "learned": 89,
+              "kept": 88,
+              "back": 1,
+              "other": 0,
+              "late": 133
+            },
+            "400": {
+              "taught": 241,
+              "skipped": 105,
+              "choice_lift": [6.115108, 5.136336, 7.165689],
+              "quality_lift": [4.045301, 3.36044, 4.758406],
+              "learned": 89,
+              "kept": 76,
+              "back": 9,
+              "other": 4,
+              "late": 165
+            }
+          }
+        }
+      },
+      "2451": {
+        "raw": {
+          "eligible": 1850,
+          "checkpoints": {
+            "0": {
+              "taught": 176,
+              "skipped": 54,
+              "choice_lift": [6.594595, 5.299742, 7.898817],
+              "quality_lift": [4.205081, 3.39196, 5.049712],
+              "learned": 176,
+              "kept": 176,
+              "back": 0,
+              "other": 0,
+              "late": 0
+            },
+            "50": {
+              "taught": 170,
+              "skipped": 43,
+              "choice_lift": [6.864865, 5.67994, 8.101234],
+              "quality_lift": [4.302135, 3.525712, 5.110491],
+              "learned": 176,
+              "kept": 125,
+              "back": 50,
+              "other": 1,
+              "late": 45
+            },
+            "100": {
+              "taught": 155,
+              "skipped": 44,
+              "choice_lift": [6, 4.879353, 7.175714],
+              "quality_lift": [3.69473, 2.978932, 4.446763],
+              "learned": 176,
+              "kept": 108,
+              "back": 67,
+              "other": 1,
+              "late": 47
+            },
+            "200": {
+              "taught": 151,
+              "skipped": 38,
+              "choice_lift": [6.108108, 4.984175, 7.232389],
+              "quality_lift": [3.863351, 3.11303, 4.633793],
+              "learned": 176,
+              "kept": 107,
+              "back": 68,
+              "other": 1,
+              "late": 44
+            },
+            "400": {
+              "taught": 136,
+              "skipped": 38,
+              "choice_lift": [5.297297, 4.240359, 6.398422],
+              "quality_lift": [3.282838, 2.63756, 3.985973],
+              "learned": 176,
+              "kept": 89,
+              "back": 83,
+              "other": 4,
+              "late": 47
+            }
+          }
+        },
+        "ema": {
+          "eligible": 1867,
+          "checkpoints": {
+            "0": {
+              "taught": 36,
+              "skipped": 13,
+              "choice_lift": [1.231923, 0.704578, 1.80329],
+              "quality_lift": [0.851071, 0.496098, 1.242382],
+              "learned": 36,
+              "kept": 36,
+              "back": 0,
+              "other": 0,
+              "late": 0
+            },
+            "50": {
+              "taught": 65,
+              "skipped": 16,
+              "choice_lift": [2.624531, 1.932315, 3.370816],
+              "quality_lift": [1.724772, 1.254272, 2.23962],
+              "learned": 36,
+              "kept": 36,
+              "back": 0,
+              "other": 0,
+              "late": 29
+            },
+            "100": {
+              "taught": 87,
+              "skipped": 13,
+              "choice_lift": [3.963578, 3.099916, 4.911925],
+              "quality_lift": [2.459748, 1.893789, 3.068283],
+              "learned": 36,
+              "kept": 36,
+              "back": 0,
+              "other": 0,
+              "late": 51
+            },
+            "200": {
+              "taught": 113,
+              "skipped": 19,
+              "choice_lift": [5.034815, 4.033071, 6.101039],
+              "quality_lift": [2.990948, 2.334151, 3.713327],
+              "learned": 36,
+              "kept": 36,
+              "back": 0,
+              "other": 0,
+              "late": 77
+            },
+            "400": {
+              "taught": 132,
+              "skipped": 27,
+              "choice_lift": [5.623996, 4.578938, 6.734503],
+              "quality_lift": [3.337386, 2.624789, 4.065317],
+              "learned": 36,
+              "kept": 36,
+              "back": 0,
+              "other": 0,
+              "late": 96
+            }
+          }
+        }
+      }
+    },
+    "historical_ema": {
+      "protocol": "Observed on recorded games from iterations 2292 through 2300. No skipped-game control. Count the 2326 choices still present at 2451, separately from later adoptions.",
+      "eligible": 2128,
+      "series": [
+        {"iteration": 2251, "steps": 94461, "chosen": 59},
+        {"iteration": 2276, "steps": 95519, "chosen": 0},
+        {"iteration": 2301, "steps": 96567, "chosen": 70},
+        {"iteration": 2326, "steps": 97602, "chosen": 179},
+        {"iteration": 2351, "steps": 98638, "chosen": 181},
+        {"iteration": 2376, "steps": 99680, "chosen": 181},
+        {"iteration": 2401, "steps": 100722, "chosen": 191},
+        {"iteration": 2426, "steps": 101782, "chosen": 182},
+        {"iteration": 2451, "steps": 102834, "chosen": 187}
+      ],
+      "at_2451": {"learned": 179, "kept": 93, "back": 81, "other": 5, "late": 94}
+    },
+    "raw_2451_initial_odds_at_least_ten": {
+      "final": {"beats_original": 2, "direction": 774, "median_odds_multiplier": 1.233733, "skipped": 0, "taught": 1},
+      "immediate": {"beats_original": 1, "direction": 638, "median_odds_multiplier": 1.326257, "skipped": 0, "taught": 1},
+      "label": "10× or more",
+      "n": 846
+    }
+  },
+  "controlled_replay": {
+    "protocol": "Four passes on each of four 640-game groups. Compare beta 15 with zeroing the policy gradient at 7287 probe rows. All other rows and the next 400 updates use the matched schedule. The intervention acts on the set of labels together. Stockfish at 200000 nodes per move defines support as at least 5 percentage points in favor of the suggested move. Local derivatives describe a logit update before optimization. Near means odds below 2 to 1 and hard means at least 10 to 1 in favor of the original move.",
+    "inputs": {
+      "2301": {
+        "checkpoint": "04e76d08ae0448cbd7dfd463caa22208c9d21703c55526481dec852724dd300b",
+        "manifest": "ff97f6446ca5c29c46691ec4da3b8a40d0eeb412926b002b52df1e5cd5fcec19"
+      },
+      "2451": {
+        "checkpoint": "81e6c0b721b10d7050ea9258fd5386c532a23b9ae73be49e19ca7bfb2889b884",
+        "manifest": "d08c0594456258af21f58c502466d6e945cde56494b3da1fb2bc431e62af98d4"
+      }
+    },
+    "results": {
+      "2301": {
+        "eligible": 2069,
+        "adopted": {"ce": 239, "full": 315, "no_value": 324, "omit": 99, "repeat": 317},
+        "slopes": {
+          "eligible": {"n": 2069, "positive": 2065, "ce_larger": 1562, "opposing_quality": 265},
+          "near": {"n": 351, "positive": 351, "ce_larger": 136, "opposing_quality": 0},
+          "hard": {"n": 895, "positive": 891, "ce_larger": 851, "opposing_quality": 222}
+        },
+        "adoptions_by_odds": {"near": [203, 351], "hard": [9, 895]},
+        "score_full_minus_omit_pp": {
+          "source": {"n": 2507, "quality": [6.29635, 5.48525, 7.133395]},
+          "eligible": {"n": 2069, "quality": [6.175447, 5.307416, 7.11676]},
+          "order": {"n": 2340, "quality": [5.303932, 4.568126, 6.037946]},
+          "earlier": {"n": 987, "quality": [2.259574, 1.537183, 3.000651]},
+          "reply": {"n": 765, "quality": [1.560719, 0.838637, 2.37542]},
+          "changed": {"n": 4340, "quality": [0.865081, 0.635519, 1.108843]}
+        },
+        "opposite_preferences": {
+          "full-omit": {"n": 218, "both_positive": 212, "new_good_choices": 10, "new_bad_choices": 1},
+          "deep_full-omit": {"n": 175, "both_positive": 171, "new_good_choices": 8, "new_bad_choices": 1}
+        }
+      },
+      "2451": {
+        "eligible": 1850,
+        "adopted": {"ce": 155, "full": 248, "no_value": 255, "omit": 54, "repeat": 253},
+        "slopes": {
+          "eligible": {"n": 1850, "positive": 1847, "ce_larger": 1393, "opposing_quality": 250},
+          "near": {"n": 291, "positive": 291, "ce_larger": 96, "opposing_quality": 1},
+          "hard": {"n": 846, "positive": 843, "ce_larger": 811, "opposing_quality": 221}
+        },
+        "adoptions_by_odds": {"near": [168, 291], "hard": [7, 846]},
+        "score_full_minus_omit_pp": {
+          "source": {"n": 2507, "quality": [6.507519, 5.714572, 7.318024]},
+          "eligible": {"n": 1850, "quality": [6.517162, 5.603678, 7.460783]},
+          "order": {"n": 2340, "quality": [5.752479, 5.0274, 6.535175]},
+          "earlier": {"n": 987, "quality": [2.740274, 1.990861, 3.569519]},
+          "reply": {"n": 765, "quality": [1.489412, 0.802836, 2.291517]},
+          "changed": {"n": 4340, "quality": [0.871924, 0.63449, 1.126157]}
+        },
+        "opposite_preferences": {
+          "full-omit": {"n": 218, "both_positive": 210, "new_good_choices": 8, "new_bad_choices": 0},
+          "deep_full-omit": {"n": 175, "both_positive": 168, "new_good_choices": 8, "new_bad_choices": 0}
+        }
+      }
+    },
+    "variants": "Source is all supported original boards. Eligible also requires the learner to prefer the old move. Order changes the history but preserves the board. Earlier changes a prior move and keeps the last reply. Reply changes the last reply. These three subsets require continued support. Changed includes all altered boards regardless of support. Opposite pairs require opposite advice across variants and the deep subset checks all three labels at 2 million nodes per move."
+  },
+  "fresh": {
+    "protocol": "Start at 2301 and take games from iterations 2442 to 2450. Each of four copies practices one disjoint group of 640 games for 96 updates. All arms then use 400 common historical updates at 5e-5. Score actual first choices, including third moves, using Stockfish at 200000 nodes per move. Identical choices contribute zero to the difference. Practice uses each group's own copy. Held scores average the four copies individually.",
+    "groups": [640, 640, 640, 640],
+    "held_games": 3074,
+    "history_games": 5739,
+    "panel_rule": "Up to 32 random unique positions per held game after ply 16, at least two legal actions",
+    "counts": {
+      "held": {"games": 1487, "positions": 2921},
+      "held_bad": {"games": 86, "positions": 89},
+      "held_good": {"games": 1157, "positions": 1817},
+      "panel": {"games": 3061, "positions": 80014},
+      "practiced": {"games": 1277, "positions": 2475},
+      "practiced_bad": {"games": 70, "positions": 73},
+      "practiced_good": {"games": 998, "positions": 1554}
+    },
+    "panel_and_held_hard_overlap": 1519,
+    "hard_rule": "The actor and starting learner favor the original move. The learner favors it by at least 10 to 1. Search estimates a gain of at least 20 percentage points with at least 16 visits on the suggestion and one on the original move. Stockfish is reserved for scoring.",
+    "arms": {
+      "full": "Beta 15, weight 1 each pass",
+      "spread": [6, 6, 6, 6],
+      "late": [1, 1, 1, 21],
+      "ce": "Replace the policy objective with search cross-entropy during practice, retain main value supervision."
+    },
+    "primary": "Raw +400 in unseen future panel, spread minus full on first-choice score",
+    "results": {
+      "raw": {
+        "retention": {
+          "ce": {
+            "practiced": {"final": 3, "immediate": 23, "kept": 2, "late": 1, "lost": 21},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          },
+          "full": {
+            "practiced": {"final": 12, "immediate": 38, "kept": 12, "late": 0, "lost": 26},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          },
+          "late": {
+            "practiced": {"final": 55, "immediate": 120, "kept": 51, "late": 4, "lost": 69},
+            "held": {"final": 0, "immediate": 1, "kept": 0, "late": 0, "lost": 1}
+          },
+          "spread": {
+            "practiced": {"final": 194, "immediate": 365, "kept": 184, "late": 10, "lost": 181},
+            "held": {"final": 0, "immediate": 1.5, "kept": 0, "late": 0, "lost": 1.5}
+          }
+        },
+        "lost_spread_adoptions": {"back": 161, "better": 2, "close": 64, "third": 20, "worse": 115},
+        "quality_at_400_pp": {
+          "practiced": {
+            "spread-full": [5.974646, 5.202462, 6.772273],
+            "late-full": [2.093152, 1.601506, 2.607879],
+            "ce-full": [-1.218889, -1.657408, -0.824825],
+            "full-start": [1.393354, 0.976761, 1.847899]
+          },
+          "held": {
+            "spread-full": [-0.011066, -0.051418, 0.028765],
+            "late-full": [0.007994, -0.011956, 0.028824],
+            "ce-full": [-0.028826, -0.075206, 0.015565],
+            "full-start": [0.203047, 0.010085, 0.405228]
+          },
+          "panel": {
+            "spread-full": [-0.009693, -0.018719, -0.000621],
+            "late-full": [0.001708, -0.00555, 0.00876],
+            "ce-full": [-0.011872, -0.020691, -0.002843],
+            "full-start": [0.024098, -0.009442, 0.056766]
+          }
+        },
+        "panel_full_minus_start": {
+          "toward": {"changed": 1715.75, "contribution": [0.120626, 0.103272, 0.138554], "odds_below_two_pct": 94.08422},
+          "away": {"changed": 1512.5, "contribution": [-0.102746, -0.119825, -0.086114], "odds_below_two_pct": 96.958678},
+          "other": {"changed": 1689.75, "contribution": [0.006218, -0.016152, 0.027292]},
+          "total": {"changed": 4918, "contribution": [0.024098, -0.009442, 0.056766]}
+        }
+      },
+      "ema": {
+        "retention": {
+          "ce": {
+            "practiced": {"final": 1, "immediate": 0, "kept": 0, "late": 1, "lost": 0},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          },
+          "full": {
+            "practiced": {"final": 10, "immediate": 0, "kept": 0, "late": 10, "lost": 0},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          },
+          "late": {
+            "practiced": {"final": 53, "immediate": 0, "kept": 0, "late": 53, "lost": 0},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          },
+          "spread": {
+            "practiced": {"final": 182, "immediate": 1, "kept": 1, "late": 181, "lost": 0},
+            "held": {"final": 0, "immediate": 0, "kept": 0, "late": 0, "lost": 0}
+          }
+        },
+        "lost_spread_adoptions": {"back": 0, "better": 0, "close": 0, "third": 0, "worse": 0},
+        "quality_at_400_pp": {
+          "practiced": {
+            "spread-full": [5.94699, 5.204421, 6.723076],
+            "late-full": [2.157253, 1.678684, 2.654615],
+            "ce-full": [-1.084323, -1.505752, -0.700665],
+            "full-start": [1.040808, 0.658868, 1.459746]
+          },
+          "held": {
+            "spread-full": [-0.020695, -0.075482, 0.028518],
+            "late-full": [-0.002366, -0.033346, 0.031973],
+            "ce-full": [0.006873, -0.028874, 0.041296],
+            "full-start": [0.036794, -0.094216, 0.183457]
+          },
+          "panel": {
+            "spread-full": [-0.000585, -0.010051, 0.009345],
+            "late-full": [0.003335, -0.003902, 0.010704],
+            "ce-full": [-0.009742, -0.018993, -0.0007],
+            "full-start": [-0.009384, -0.038588, 0.018345]
+          }
+        },
+        "panel_full_minus_start": {
+          "toward": {"changed": 1371.25, "contribution": [0.084305, 0.069712, 0.098702], "odds_below_two_pct": 94.585232},
+          "away": {"changed": 1114.25, "contribution": [-0.084128, -0.099949, -0.068662], "odds_below_two_pct": 98.923042},
+          "other": {"changed": 1309.75, "contribution": [-0.009561, -0.028052, 0.008498]},
+          "total": {"changed": 3795.25, "contribution": [-0.009384, -0.038588, 0.018345]}
+        }
+      }
+    }
+  },
+  "learning_rate": {
+    "protocol": "Exploratory. Compare one pass at 5e-5 (once) or 2e-4 (fast) in 24 updates to four passes at 5e-5 (full) in 96 updates on the same 640 games. Wide and wide_fast use all 2560 games once per copy in 96 updates at 5e-5 and 2e-4 respectively. All arms share the same subsequent 400 updates. The learning rate changes the entire step. Label weights change selected policy gradients only.",
+    "results": {
+      "raw": {
+        "adoptions": {"0": {"once": 1, "fast": 12, "full": 38}, "400": {"once": 0, "fast": 3, "full": 12}},
+        "matched_practice_pp": {"once-full": [-1.136222, -1.553989, -0.764623], "fast-full": [-0.696061, -1.014273, -0.405622]},
+        "panel_pp": {
+          "once-full": [-0.010368, -0.023977, 0.003092],
+          "fast-full": [-0.002674, -0.013341, 0.00763],
+          "wide-full": [0.006618, -0.003981, 0.017051],
+          "wide_fast-full": [0.013012, -0.006534, 0.033085]
+        }
+      },
+      "ema": {
+        "adoptions": {"0": {"once": 0, "fast": 0, "full": 0}, "400": {"once": 0, "fast": 1, "full": 10}},
+        "matched_practice_pp": {"once-full": [-1.092182, -1.513417, -0.714744], "fast-full": [-0.616081, -0.942963, -0.32543]},
+        "panel_pp": {
+          "once-full": [-0.010558, -0.024156, 0.003015],
+          "fast-full": [0.001123, -0.009035, 0.011464],
+          "wide-full": [0.004238, -0.007257, 0.01578],
+          "wide_fast-full": [0.017682, -0.003384, 0.038267]
+        }
+      }
+    }
+  },
+  "progress": {
+    "directory": "artifacts/preference-generalization",
+    "completed_comparisons": {"earlier": 40, "fresh": 16, "rate": 16},
+    "extra_fits_2451": ["q0-spread.pt", "q1-spread.pt", "q2-spread.pt"],
+    "saved": 75,
+    "planned": 88,
+    "next_fit": "2451/q3-spread.pt",
+    "fresh_deep_positions_saved": 5113,
+    "fresh_deep_positions_planned": 6713,
+    "excluded": "Extra earlier-replay fits and the unfinished fresh 2 million node validation are excluded. Deep checks on the earlier variants are complete.",
+    "reproduction": "Local artifacts include plans, frozen inputs and fitted predictions. The offline scripts and artifacts are outside the published runner. See scripts/preference_generalization.py in the study checkout for the archived runtime and stage order."
+  },
+  "source_sha256": {
+    "artifacts/preference-beta15/long/rl/state.json": "a2baf139648a124d354bb2959552b5122a552df1a6c38e065003bc0a697dd121",
+    "artifacts/preference-beta15/long/h2h-002151-vs-001601.json": "18afbe8a9dea40d3e89d0292e21c4c6ba9929162b1e8cb6d59c48362498e4117",
+    "artifacts/preference-beta15/long/h2h-002151-vs-001951.json": "ae4c4b73bc1af8c42efcb2e46557ec01a59da5d855f3259811fc22437acb963b",
+    "artifacts/preference-beta15/long/h2h-002151-vs-002051.json": "3948a82c1e4ce7451f01be906c50bb8ac805c10b8691bcf9490296229712b7de",
+    "artifacts/preference-beta15/long/h2h-002151-vs-002126.json": "7624628843900d11a9e773e70a7e9b8192b23089166808625d447ed83a3ed74d",
+    "artifacts/preference-beta15/long/h2h-002301-vs-002126.json": "89c49bffa1dcabd638ae23b0abc4e557f055fd4b64490bb30066536ec97d5fe2",
+    "artifacts/preference-beta15/long/h2h-002301-vs-002151.json": "52613c1c7f54d0aecad3a28419c36242935723caf6a4594f71397f23f05d4ee3",
+    "artifacts/preference-beta15/long/h2h-002451-vs-002126.json": "f46fcab230ef84b22ab5804a47726fdd3ee4157352e362b93850d9731a6cdbe2",
+    "artifacts/preference-beta15/long/h2h-002451-vs-002301.json": "7a80ad63ac398739e5750a305c903cf9406aa3da5070bd10347d67496c90069f",
+    "artifacts/preference-beta15/long/golden-002136.json": "a4b0d98636ac1a2095cc59c773dda10356c671e471aee897958c119405e67b15",
+    "artifacts/preference-beta15/long/golden-002151.json": "efd0e853ca1fd32a4ac2685dc07e8c8ce677f8783feeca110e502793ff82bb6b",
+    "artifacts/preference-beta15/long/golden-002176.json": "380f9c9426b405aa59b35eaba09d3bbf4f7e2b3e5de965efa3479f29a5d2b4ee",
+    "artifacts/preference-beta15/long/golden-002201.json": "01b90908fadd7f8b7399bf94f866ebd3cde062943d41d0d377b549beb4d77c57",
+    "artifacts/preference-beta15/long/golden-002226.json": "65729e9b961e3e08fd8fea05a389973bff6030d53e543f227441a3230f6e34b9",
+    "artifacts/preference-beta15/long/golden-002251.json": "ea77f4013da2fbb4c4f2ec43414877aea8b526f63b3ffab966fc6b53bd74b9ed",
+    "artifacts/preference-beta15/long/golden-002276.json": "d3bb825e805dc6839cbdd8b81b7b1689f042f07f4f719879c65579fb3d730b90",
+    "artifacts/preference-beta15/long/golden-002301.json": "3dfe13e82a52e5751ddfaba039a86815222078b108d6360acd67c89979c25827",
+    "artifacts/preference-beta15/long/golden-002326.json": "894623b5818a60b793b8fa328b49d1916ba612da05b630f400da75653a27527c",
+    "artifacts/preference-beta15/long/golden-002351.json": "c7e3b4d17fce59b0aee0715891bb96a5799f7dfb689357e914388776ffb0722e",
+    "artifacts/preference-beta15/long/golden-002376.json": "5f3730aadea9415e8f0b86859ad94863ea0107e9371221b87a797862e3b8bf09",
+    "artifacts/preference-beta15/long/golden-002401.json": "4932d11976ce9d4cd9138717ce8fdc377487afe09599e6af161e3b18843f8934",
+    "artifacts/preference-beta15/long/golden-002426.json": "aecb45686e7dd83b01e0f723e9b6fa10fc11b223583d3da333df0d8734063ca1",
+    "artifacts/preference-beta15/long/golden-002451.json": "415c23a47e636be04f8cccd65caa25a35c6fcddab79b9829d562d07278412865",
+    "artifacts/preference-v3/long/sf2600-001951/results.json": "b0557c621022173f1b26520c707d76d7fbec9c5cd05f19156581c2f2cee5971f",
+    "artifacts/preference-v3/long/sf2600-001951/inputs.json": "a109bd6c428772e3a225e33c8ac6f52eaec80f26af5f8264c922eef48cdfd373",
+    "artifacts/preference-beta15/long/sf2600-002151/results.json": "afaffacce6aa250802b96e6fa6dabc3fe919e5f175130cb847fdeefe808fe487",
+    "artifacts/preference-beta15/long/sf2600-002151/inputs.json": "bc1c8f0cc43ff362a5ab4760a95943ad91cd5cee374db2a5d129ffdcd424e831",
+    "artifacts/preference-beta15/long/sf2600-002301/results.json": "c137237e842da7ecf1f22718086961b88a768c44138546a5d6455b62a36a41f2",
+    "artifacts/preference-beta15/long/sf2600-002301/inputs.json": "73e8a328b8e5821fc21a8c5eb6e9b3119e7686079e6f3641c41c5df4faba4d06",
+    "artifacts/preference-beta15/long/sf2600-002451/results.json": "c1a09f783ac07d36a894d487034e9b507a1c421056000c1aa3e70cae33eb9ffe",
+    "artifacts/preference-beta15/long/sf2600-002451/inputs.json": "8e57f989308e28aeb8a29d12d3a3902e76da744d657f01dd69c31052a647b7c1",
+    "artifacts/preference-generalization/plan.json": "d840148e8e99aeb8f7eb5d6b9bf93b112c2c1cfdfe00f3491b7c3d714067e1bb",
+    "artifacts/preference-generalization/interim.json": "d66d3f5817ec09af4d295b82984c6d693ea30e31f15f1af6d6620c0e58929528",
+    "artifacts/preference-generalization/fresh/plan.json": "adece4af5d7c34185a6264713fccea30ef40027c7d8afb57bccb81943ac44db0",
+    "artifacts/preference-generalization/fresh/metrics.json": "a3d82a56ef0aacb0d214ce4b812aecade964c7a0bcddccac4d878aa1f69dbb22",
+    "artifacts/preference-generalization/fresh/rate-plan.json": "ea4f3591fc2da1e8269bbf690167fa8c8e67a77d7995376d3dd856985ad3f8c9",
+    "artifacts/preference-generalization/fresh/rates.json": "57a20bd94e820143ec455c5aba297ed71ab09a6dcfe2a2f13aa3e2f0a92579bd",
+    "artifacts/preference-retention/measurements.json": "4e475b9a5599be59cb46d05066c73423df53f69fe6ba165d4b387156f45e106f",
+    "artifacts/preference-retention/plan.json": "784b4d609965fa9340af92a36499043256e4bf4fd74be1b4b4087fc0a35890a2",
+    "artifacts/preference-v6/summary.json": "8ed5fbe72363717de03cb53f6b203818fe813aa1c3516f03c4b9afa57b951cc0",
+    "artifacts/preference-asymmetric/summary.json": "3c5362b500236f6aed7897e413b085795f7faa550f6a85d02993e157395ac2d3"
+  }
+}

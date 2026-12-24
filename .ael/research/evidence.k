@@ -154,3 +154,113 @@ ext.ResearchObservation("preference_v2_sf2600") {
     evidence = [".ael/evidence/preference-online-2026-12-18.json", ".ael/evidence/sf2600-square768-v2-001225.json"]
     limitation = "EMA 1225 predates Preference Transfer. The comparison spans several changes and cannot attribute the lower score to V2. EMA 1601 was evaluated before V3 training."
 }
+
+ext.ResearchObservation("preference_v3_transfer") {
+    title = "V3 position estimates and first-choice retention through 1926"
+    statement = "V3 recovered much of the position accuracy lost in V2. All 13 first-choice score intervals through 1926 include zero, and some early gains reversed."
+    description = "Relative to EMA 1601, absolute expected-score error fell 0.247 percentage points [0.128, 0.367] at 1751 and 0.234 [0.104, 0.367] at 1926. At 1926 the mean move score changed by +0.067 [-0.033, 0.166], the gain over the temperature control was +0.307 [0.205, 0.409] and the first-choice score changed by +0.135 [-0.169, 0.444]. Across 3520 held-out positions from 704 games, first choices at 1751 scored higher on 156 boards and lower on 165. Of those 156 improvements, 1926 kept the same move on 92, chose another improvement on 15, reverted on 48 and chose a worse alternative on one. Across all boards, 1926 improved 194 choices and worsened 190 relative to 1601."
+    unit = "percentage points and position counts"
+    scope = [ref.component("self_play").operation("rebuild_targets"), ref.component("evaluation").operation("score_golden_position")]
+    observed_on = "2026-12-19"
+    evidence = ["docs/preference-v3-1926.json"]
+    limitation = "Individual 95% game bootstrap intervals reuse the same boards. The CPU retention check counts any strict Stockfish score difference, including near-ties. It tracks averaged predictions and cannot attribute a switch to a particular search correction. No matched V2 continuation isolates the value target."
+}
+
+ext.ResearchObservation("preference_v3_strength") {
+    title = "V3 paired play through 1851 and external strength at 1751"
+    statement = "Neither the recent-opponent match nor the comparison with the V2 handoff establishes a strength gain."
+    description = "With 256 simulations, zero root noise and reversed colors on 200 openings, EMA 1751 scored 51.625% [48.25, 55.00] against 1601 (175 wins, 63 draws, 162 losses). EMA 1851 scored 51.00% [47.75, 54.125] against 1601 (162, 84, 154) and 51.625% [48.50, 54.75] against 1751 (172, 69, 159). No games required adjudication. At 512 simulations against SF2600 at 40000 nodes, 1751 scored 63.47% (380, 192, 178), up 2.53 percentage points [-3.67, 8.73] from 1601 and down 1.60 [-5.00, 2.07] from 1225."
+    unit = "percent and percentage points"
+    scope = [ref.component("self_play").operation("paired_checkpoint_match"), ref.component("tooling").operation("sf2600_match")]
+    observed_on = "2026-12-19"
+    evidence = ["docs/preference-v3-1926.json"]
+    limitation = "Paired 95% intervals resample openings. External intervals resample 15 matched seed batches of 50 games and are exploratory. Different checkpoints have different amounts of training. The 1951 evaluations are scheduled and excluded from this snapshot."
+}
+
+ext.ResearchObservation("preference_beta_selection") {
+    title = "Why the continuation uses fixed beta 15"
+    statement = "Fixed beta 15 was a promising replay setting. The sweep did not establish a unique optimum."
+    description = "From iteration 1751 after 96 updates on two replay samples, first-choice score with averaged weights changed by -0.0109 points for plain cross-entropy (V4-A), +0.0547 for V4-B and -0.0103 for confidence-weighted cross-entropy (V5) versus V3. All three intervals include zero. Changing only beta from 10 to 15 gave +0.0364 [0.0064, 0.0757] for averaged weights and +0.0242 [-0.0238, 0.0769] for raw weights. The adaptive V4-C rule gave -0.0012 [-0.0106, 0.0057] versus fixed 15 for averaged weights."
+    unit = "percentage points"
+    scope = [ref.component("tooling").operation("probe_transfer"), ref.component("training").operation("learn_from_replay")]
+    observed_on = "2026-12-20"
+    evidence = ["docs/preference-v4-study.json", "docs/preference-beta.json", "docs/preference-v4c.json"]
+    limitation = "The same two seeds and 704 evaluation games informed several comparisons. Selection on this panel can overstate the gain. The later run lacks a parallel beta 10 continuation."
+}
+
+ext.ResearchObservation("preference_beta15_online") {
+    title = "Fixed beta 15 through iteration 2451"
+    statement = "Mean move score improved, but all 14 first-choice intervals against 2126 include zero. The last match against the previous checkpoint favored the older model."
+    description = "At 2451 versus EMA 2126 on 3520 positions, mean move score rose 0.360 points [0.260, 0.457], the gain over the temperature control was 0.422 [0.322, 0.519] and first-choice score changed by +0.158 [-0.125, 0.436]. With 256 simulations and both colors on 200 openings, EMA 2451 scored 47.75% [44.625, 50.875] against 2126 (158 wins, 66 draws, 176 losses) and 46.375% [43.25, 49.375] against 2301 (149, 73, 178). At 512 simulations against SF2600 at 40000 nodes, 2151, 2301 and 2451 scored 63.13%, 62.33% and 62.60% over 750 games each. The 2451 minus 2151 difference was -0.53 points [-3.93, 2.80]."
+    unit = "percent and percentage points"
+    scope = [ref.component("evaluation").operation("score_golden_position"), ref.component("self_play").operation("paired_checkpoint_match"), ref.component("tooling").operation("sf2600_match")]
+    observed_on = "2026-12-21"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "The individual 95% intervals resample games, opening pairs or 15 matched Stockfish seed batches. Repeated comparisons share data. A single recent loss warrants caution. The series leaves long-run strength and the causal effect of beta unresolved."
+}
+
+ext.ResearchObservation("preference_pair_ranking") {
+    title = "Pair ranking and preservation on saved replay"
+    statement = "Relaxing the visit requirement exposed many more corrections and yielded little extra adoption."
+    description = "On replay from 2126 and 2301, adding ranking, preservation or both to beta 15 changed averaged first-choice score by -0.0105, -0.0076 and -0.0083 points at update 384. All intervals include zero. Keeping at least 16 visits for the proposed move and a five-point estimated gain while reducing the old move minimum from 16 visits to one admitted 29855 additional pairs. Of 139 newly eligible evaluation cases supported by Stockfish, relaxed ranking adopted five, original ranking five and beta 15 four. Relaxed ranking versus beta 15 changed first-choice score by -0.0077 [-0.0355, 0.0195]."
+    unit = "percentage points and counts"
+    scope = [ref.component("tooling").operation("probe_transfer")]
+    observed_on = "2026-12-21"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "The two starts reuse the same evaluation boards. Relaxing eligibility also increased total ranking weight. The comparison measures offline predictions only."
+}
+
+ext.ResearchObservation("preference_retention") {
+    title = "Initial adoption and retention of individual corrections"
+    statement = "Few corrections reached first place. Later adoptions hid some of the reversions."
+    description = "At 2451 the raw learner favored the original move on 1850 positions where Stockfish favored the search suggestion by at least five points. After two passes the practiced copies adopted 176 versus 54 in copies that skipped the games. After 400 common updates the counts were 136 versus 38. Of the original 176, 89 remained, 83 reverted and four switched elsewhere. Another 47 were new. In 846 cases with initial odds at least 10 to 1 against the suggestion, practice improved relative odds on 774 and put the suggestion first on one. In the historical EMA series, 93 of 179 suggestions chosen at 2326 remained at 2451, with 94 new adoptions."
+    unit = "positions"
+    scope = [ref.component("tooling").operation("probe_transfer"), ref.component("training").operation("learn_from_replay")]
+    observed_on = "2026-12-23"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "These are exact moves. A different choice can also improve the position. The historical EMA series lacks a skipped-game control. The separate four-pass intervention below masks selected policy rows and has a different comparison."
+}
+
+ext.ResearchObservation("preference_local_transfer") {
+    title = "How far a practiced move transfers to related positions"
+    statement = "The policy usually pushes the supported move in the right direction, but much of that push persists even when a board change reverses the advice."
+    description = "At 2451 the initial policy gradient on move logits favored the correction on 1847 of 1850 supported positions. After four passes and 400 common updates, beta 15 adopted 248 versus 54 with policy gradients masked at the 7287 probe rows. It adopted 168 of 291 starting below 2 to 1 against and seven of 846 at 10 to 1 or higher. Relative to masking, first-choice score rose 6.51 points on 2507 supported originals and 2.74 [1.99, 3.57] on 987 variants where an earlier move changed, the last reply stayed fixed and the advice remained good. In 210 of 218 pairs requiring opposite choices, the suggestion gained relative odds on both boards. Stockfish confirmed 175 pairs using ten times the node budget. The pattern persisted on 168."
+    unit = "percentage points and counts"
+    scope = [ref.component("tooling").operation("probe_transfer"), ref.component("training").operation("learn_from_replay")]
+    observed_on = "2026-12-23"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "The intervention changes many labels together. The variants share game history with practice. Higher relative odds need not change the first move. Among the 218 pairs, the comparison added eight correct first choices and zero newly adopted bad suggestions. The direct logit derivative cannot predict the full optimizer step."
+}
+
+ext.ResearchObservation("preference_fresh_weighting") {
+    title = "Extra weight on hard moves in later games"
+    statement = "Repeating extra policy weight helped on the practiced positions. The primary result on separate games was a small decrease in first-choice quality."
+    description = "Four copies of 2301 each practiced 640 different games from iterations 2442 to 2450. On 2475 hard suggestions the raw learner adopted 38 immediately and 12 after 400 more updates under beta 15. Plain cross-entropy gave 23 then three. Weights of 6 on each of four passes gave 365 then 194, including 184 retained and ten new. Weights of 1, 1, 1 and 21 gave 120 then 55. At follow-up, uniform extra weight versus beta 15 gained 5.975 points [5.202, 6.772] on practice. On 80014 separate positions the difference was -0.010 [-0.019, -0.001] for raw weights and -0.001 [-0.010, 0.009] for the moving average. None of the four raw conditions adopted a suggestion on the 2921 held-out hard cases at follow-up."
+    unit = "percentage points and counts"
+    scope = [ref.component("tooling").operation("probe_transfer")]
+    observed_on = "2026-12-23"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "Hard cases use starting odds of at least 10 to 1 against the suggestion, at least 16 visits for it, one for the original and a search gain of at least 20 points. They are selected before Stockfish scoring. Of the 2475 practiced labels, 1554 were better and 73 worse by five points or more. The 2921 held-out cases overlap the general panel on 1519 boards. The incomplete deeper scoring pass is excluded."
+}
+
+ext.ResearchObservation("preference_rate_exposure") {
+    title = "Learning rate versus repeated exposure"
+    statement = "One pass at four times the learning rate recovered part of the local benefit of repetition. No schedule established a gain on separate games at equal update count."
+    description = "On the same 640 games per copy, one pass at 5e-5 or 2e-4 took 24 updates and produced one or 12 immediate adoptions across the 2475 hard cases. Four passes at 5e-5 took 96 updates and produced 38. After 400 further updates the counts were zero, three and 12. At 96 updates per copy, one pass through all 2560 games versus four passes through 640 changed raw first-choice score on the separate panel by +0.007 [-0.004, 0.017] at 5e-5 and +0.013 [-0.007, 0.033] at 2e-4."
+    unit = "percentage points and counts"
+    scope = [ref.component("tooling").operation("probe_transfer"), ref.component("training").operation("learn_from_replay")]
+    observed_on = "2026-12-23"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "Exploratory comparison after the weighting study. One versus four passes on identical games changes update count. Matching update count changes the amount of distinct data. Learning rate affects the whole optimizer step, including value learning."
+}
+
+ext.ResearchObservation("preference_decision_balance") {
+    title = "What offsets gains on unseen games"
+    statement = "Most switches both toward and away from the recorded search choice started with close alternatives. Their score contributions largely offset each other."
+    description = "On 80014 positions from 3061 held-out games, the raw beta 15 copies after practice and 400 follow-up updates gained 0.121 points from switches to the search choice, lost 0.103 from switches away and gained 0.006 from other switches. The net versus the starting learner was +0.024 [-0.009, 0.057]. The corresponding EMA change was -0.009 [-0.039, 0.018]. Initial odds were below 2 to 1 for 94.1% of switches toward search and 97.0% of switches away."
+    unit = "percentage points and percent of switches"
+    scope = [ref.component("tooling").operation("probe_transfer")]
+    observed_on = "2026-12-23"
+    evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
+    limitation = "Stockfish scores the actual choices. Search supplies a reference move. When that move starts first, measure its lead over the runner-up. Otherwise compare it with the starting favorite. The decomposition is descriptive and covers all intervening updates. It cannot isolate a particular policy term or predict match strength."
+}

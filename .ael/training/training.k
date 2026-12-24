@@ -27,23 +27,23 @@ impl.Bind(ref.component("training").state("learner_checkpoint")) {
 ael.Operation(ref.component("training"), "learn_from_replay") {
     title = "Learn from replay"
     statement = "Updates the network from replay targets and writes the optimizer and EMA alongside the learner checkpoint."
-    description = "Preference V2 and V3 use LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
+    description = "Preference V2, V3 and the fixed beta 15 continuation use LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
     calls = [ref.component("self_play").operation("rebuild_targets")]
     writes = [ref.component("training").state("learner_checkpoint")]
     preserves = [ref.invariant("disable_auxiliary_wdl")]
 }
 impl.Bind(ref.component("training").operation("learn_from_replay")) {
     code = [impl.symbol("Stage2Trainer::begin_phase"), impl.symbol("Stage2Trainer::train"), impl.symbol("self_play_loss")]
-    verified_by = [impl.symbol("test_preference_loss"), impl.symbol("test_trainer_overfit_and_exact_resume")]
+    verified_by = [impl.symbol("test_preference_loss"), impl.symbol("test_trainer_overfit_and_exact_resume"), impl.symbol("test_replay_applies_beta_only_to_quality")]
 }
 
 ael.Config(ref.component("training"), "auxiliary_value_weight") {
     title = "Auxiliary value weight"
     statement = "The auxiliary value weight controls whether auxiliary WDL contributes to the learner's total loss."
-    description = "Preference V2 and V3 set this to zero. Both retain the existing Aux3 head weights in checkpoints."
+    description = "Preference V2, V3 and the fixed beta 15 continuation set this to zero and retain the existing Aux3 head weights in checkpoints. The three auxiliary discounts have no effect on the loss at zero weight."
 }
 impl.Bind(ref.component("training").config("auxiliary_value_weight")) {
-    code = [impl.file("config/self_play_preference_v2.toml"), impl.symbol("Stage2Trainer")]
+    code = [impl.file("config/self_play_preference_v2.toml"), impl.file("config/self_play_preference_v3.toml"), impl.file("config/self_play_preference_beta15.toml"), impl.symbol("Stage2Trainer")]
 }
 
 ael.Operation(ref.component("tooling"), "fork_preference_v2") {
@@ -62,7 +62,7 @@ impl.Bind(ref.component("tooling").operation("fork_preference_v2")) {
 ael.Decision("preference_transfer_policy") {
     title = "Actor-relative policy objective"
     statement = "Preference Transfer blends search-policy distillation with a conservative improvement term on eligible legal moves."
-    description = "For generating actor p, learner q, search policy T and raw completed Q on the win-minus-loss scale, use 0.5 CE(T,q) + 0.5 [KL(q || p) - 10 sum((q-p) Q)]. Detach actor priors, fill unvisited Q from the same mixed estimate as Gumbel and disable surprise weighting for this recipe."
+    description = "For generating actor p, learner q, search policy T and completed move values Q on the win-minus-loss scale, average 0.5 CE(T,q) + 0.5 [KL(q || p) - beta sum((q-p) Q)] over policy-eligible positions. Hold p, T and Q fixed. Fill unvisited Q from the same mixed estimate as Gumbel and disable surprise weighting. V1 through V3 use the default beta of 10. The continuation from V3 iteration 2126 sets preference_beta to 15, increasing only the reward for shifting probability toward higher-scored moves. Fast plies skip the policy loss. V3 and its continuation add main WDL cross-entropy with weight 1 over all supervised positions. The move-quality term trains the policy through shared features. The value head receives its direct supervision from WDL, with no relative or auxiliary loss."
     rationale = "The sampled search comparisons identify supported corrections, while policy-only pair fitting and unrestricted confidence changes can degrade other positions. The combined objective keeps the search distribution and anchors policy movement to the generating actor."
     governs = [ref.component("training").operation("learn_from_replay"), ref.component("self_play").operation("rebuild_targets")]
 }

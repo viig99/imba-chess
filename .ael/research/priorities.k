@@ -9,7 +9,7 @@ ael.Requirement("sustained_self_improvement") {
     description = "The goal is a repeatable cycle. Search finds better moves, training makes those choices persist on unseen positions, and the improved model enables stronger search in the next generation. Measure cumulative strength against the starting checkpoint and incremental strength against recent checkpoints. Report both colors on matched starts, the search budget, outcome counts and uncertainty over opening pairs."
 }
 impl.Bind(ref.requirement("sustained_self_improvement")) {
-    unverified = [impl.Gap {reason = "V2 matches use fixed EMA 1301 and V3 matches use fixed EMA 1601. Neither schedule tests successive checkpoints directly or establishes repeated incremental gains."}]
+    unverified = [impl.Gap {reason = "The fixed beta 15 branch compares 2151, 2301 and 2451 against 2126 and recent opponents. No repeated gain has been established. The 2451 result against 2301 favors the older checkpoint. A matched continuation at beta 10 is missing."}]
 }
 
 ael.Requirement("search_knowledge_transfer") {
@@ -18,7 +18,7 @@ ael.Requirement("search_knowledge_transfer") {
     description = "Freeze the starting model and search targets. Separate positions where search corrects the model from those where it agrees. Count fixes, lost correct choices and switches to a third move. Check the direction and size of changes against independent move scores or matched continuations. Report first-choice quality alongside the full move distribution and a confidence-only control."
 }
 impl.Bind(ref.requirement("search_knowledge_transfer")) {
-    unverified = [impl.Gap {reason = "Agreement with a fixed search target can reproduce a teacher error. The current probes do not independently validate every correction or third-move switch."}]
+    unverified = [impl.Gap {reason = "The later-game panel scores changed first choices independently. It cannot determine the best of all legal moves, establish long-run playing strength or show that each search label is reliable."}]
 }
 
 ael.Requirement("learning_retention") {
@@ -27,18 +27,19 @@ ael.Requirement("learning_retention") {
     description = "For each initially corrected position, track whether the move remains preferred or the learner reverts or selects another move. Follow the raw learner and its exponential moving average separately. Report retained fixes, lost fixes and newly introduced errors alongside absolute position error and accuracy on clearly separated move pairs."
 }
 impl.Bind(ref.requirement("learning_retention")) {
-    unverified = [impl.Gap {reason = "Scheduled golden reports summarize averaged checkpoints. Aggregate scores can hide lost corrections offset by new ones. Tracking the same fixes through later raw and averaged checkpoints remains open."}]
+    unverified = [impl.Gap {reason = "Offline comparisons follow raw and averaged choices through 400 common updates. Historical EMA snapshots lack a matched copy that skipped the lessons. End-to-end retention of useful corrections through repeated live collection and training remains unresolved."}]
 }
 
 ael.Decision("evidence_for_sustained_learning") {
     title = "Evidence for sustained learning"
     statement = "Require persistent improvements in held-out decisions and repeated gains in matched play before concluding that self-play keeps improving."
-    rationale = "An earlier training extension gained against its starting model while later progress remained uncertain. V1 gained most of its distribution score early. Across 300 V2 iterations and the first 50 V3 iterations, gains against a temperature control did not yield clear gains in first-choice quality or matched play. The relative value probe also reduced average gap error while worsening estimates on clear choices. The evidence leaves the cause and the size of any remaining gains open."
+    rationale = "V1 improved its distribution score early. V2 and V3 failed to show repeated first-choice and match gains. V3 recovered position accuracy but lost 49 of 156 earlier first-choice gains by 1926. At beta 15, the mean move score rose through 2451 while first-choice intervals against 2126 still included zero. Extra policy weight improved first choices on practiced boards. On later games gains from switches toward search were largely offset by losses from leaving other good choices. These results leave the cause and the size of remaining gains open."
     description = "Compare successive training windows at matched exposure and search cost. Check whether later search still finds useful corrections, whether the learner retains them, and whether those gains carry into play. Use the standard SF2600 match as the external strength check. Report inconclusive comparisons explicitly when uncertainty leaves both improvement and regression plausible."
     rejected_alternatives = {
         training_loss_alone = "Lower loss on replay can coexist with stagnant playing strength."
         confidence_alone = "Sharpening the same move ranking can improve the distribution score without changing the first choice."
         single_baseline_alone = "An early gain can keep every later checkpoint ahead of the starting model through a long plateau."
+        practice_adoption_alone = "Large gains on practiced boards can disappear on other games. Count retained corrections and losses of good moves separately."
         aggregate_error_alone = "More accurate near-ties can conceal worse decisions on clearly separated moves."
     }
     motivated_by = [
@@ -58,6 +59,16 @@ ael.Decision("evidence_for_sustained_learning") {
         ref.measure("preference_v2_first_milestone"),
         ref.measure("preference_v2_online"),
         ref.measure("preference_v3_interim"),
+        ref.measure("preference_v3_transfer"),
+        ref.measure("preference_v3_strength"),
+        ref.measure("preference_beta_selection"),
+        ref.measure("preference_beta15_online"),
+        ref.measure("preference_pair_ranking"),
+        ref.measure("preference_retention"),
+        ref.measure("preference_local_transfer"),
+        ref.measure("preference_fresh_weighting"),
+        ref.measure("preference_rate_exposure"),
+        ref.measure("preference_decision_balance"),
         ref.measure("preference_paired_play"),
         ref.measure("preference_v2_sf2600"),
     ]
@@ -71,24 +82,24 @@ ext.ResearchPriorities("research_focus") {
         ref.requirement("search_knowledge_transfer"),
         ref.requirement("learning_retention"),
     ]
-    as_of = "2026-12-18"
-    rationale = "Search supplies useful corrections in supported positions. Preference Transfer has yet to demonstrate that repeated training turns those corrections into sustained improvements in move choice and playing strength. V2 paused at 1601. The V3 evidence through 1651 is preliminary. These results do not establish a permanent plateau or identify its cause."
+    as_of = "2026-12-23"
+    rationale = "Use V3 with fixed beta 15 as the control. The live run paused at 2451. This setting has no demonstrated strength advantage over beta 10. On familiar positions the learner usually moves the suggested move up but rarely changes a confident first choice. More practice produces more local switches. A similar push can persist where the right move reverses, and gains on separate games remain uncertain. Test when a correction should carry over and when the model should preserve its original decision."
     high_confidence = [
         "Model architecture. Square768 V2 is the working baseline. It has a verified supervised handoff and CPU decode parity, and two 750-game benchmarks near 65 percent against SF2600. The individual effect of each V2 spatial change remains open.",
         "Search discovers better moves. In supported positions, forced-choice games favor the search correction by 16.02 percentage points. Confidence is highest where both moves have enough visits and a clear value gap.",
         "Training diversity. Use the diverse stream and separate monitor starts as the collection baseline. Matched spread controls give little reason to make more diversity the main intervention for stalled transfer.",
     ]
     medium_confidence = [
-        "Training pipeline and optimization. The current system can learn and resume. A pre-Square gain replicated over two trajectories, but more training failed to establish another gain. Exposure, optimizer behavior, checkpoint/EMA lag and multi-generation stability still need measurement.",
+        "Training pipeline and optimization. The learner can adopt and retain some corrections. Four passes beat one faster pass on practiced cases. At equal update count the distinct-game comparison remains inconclusive on separate games. Further gains across generations are uncertain.",
     ]
     low_confidence = [
-        "Search-to-model transfer. Better teacher decisions can produce small offline changes and fail to carry through future EMA checkpoints or match play.",
-        "Policy loss. Temperature explains most of one distribution-CE gap, and pure pair fitting can lose more good moves than it corrects. V2 and V3 kept the V1 policy fixed. Their results leave its effect versus matched cross-entropy unresolved.",
-        "Value loss. The short auxiliary-removal probe barely changed the scores. V2 had higher position error at 1601. V3 reduced that error at 1626, but the gain disappeared at 1651. Neither comparison isolates the effect of the value target.",
+        "Search-to-model transfer. Practice can improve related positions, yet it can also raise the same move on variants requiring opposite decisions. The effect on new games and later play remains uncertain.",
+        "Policy loss. Plain cross-entropy, adaptive beta, ranking, preservation and extra weight on hard examples have not established a replacement for the control. Direction on isolated logits, adoption after training and better decisions on new games are different outcomes.",
+        "Value loss. The short auxiliary-removal probe barely changed the scores. V2 had higher position error at 1601. V3 lowered that error by 0.234 percentage points at 1926 relative to 1601, roughly offsetting the V2 increase. The contribution of future search versus reduced outcome weight remains unresolved.",
     ]
     focus_order = [
-        "1. Measure transfer end to end. Track held-out search corrections through the raw learner and EMA after subsequent updates. Compare playing strength against both the initial and recent checkpoints under the same search budget, then check external strength against SF2600.",
-        "2. Isolate the policy objective. Hold teacher, starts, exposure and budget fixed. Compare Preference policy against matched CE and a temperature-only control. Record corrected moves, lost confirmations, third-move switches and held-out ranking.",
+        "1. Finish the matched tests of extra policy weight and the deeper check on changed first choices. Keep the original comparisons separate from follow-ups. On different games measure both gains and losses by the initial odds, with raw weights and EMA before and after further updates.",
+        "2. Test whether the learner distinguishes similar positions requiring opposite choices, including close alternatives where most switches occur. Keep the search targets, data, optimizer state and budget matched. Replicate any gain on disjoint games. Before promotion compare against fixed and recent checkpoints in matched play, then check SF2600.",
         "3. Isolate value supervision. Start from identical optimizer state and replay. Compare V2 and V3 with a control using 25% outcome and 75% current search to separate future information from reduced outcome weight. Measure position error, clear move ordering and matched strength before promotion.",
     ]
     governs = [
@@ -102,6 +113,16 @@ ext.ResearchPriorities("research_focus") {
         ref.measure("preference_v2_first_milestone"),
         ref.measure("preference_v2_online"),
         ref.measure("preference_v3_interim"),
+        ref.measure("preference_v3_transfer"),
+        ref.measure("preference_v3_strength"),
+        ref.measure("preference_beta_selection"),
+        ref.measure("preference_beta15_online"),
+        ref.measure("preference_pair_ranking"),
+        ref.measure("preference_retention"),
+        ref.measure("preference_local_transfer"),
+        ref.measure("preference_fresh_weighting"),
+        ref.measure("preference_rate_exposure"),
+        ref.measure("preference_decision_balance"),
         ref.measure("preference_paired_play"),
         ref.measure("preference_v2_sf2600"),
         ref.component("tooling").operation("probe_transfer"),
@@ -114,13 +135,13 @@ ext.ResearchPriorities("research_focus") {
 
 ael.Operation(ref.component("tooling"), "probe_transfer") {
     title = "Probe search transfer"
-    statement = "Runs controlled replay comparisons to isolate changes in policy ranking, absolute WDL and sibling value ordering."
-    description = "Freeze actor, replay split and source-game grouping. Compare matched runs at the same exposure and optimizer state. Use temperature-calibrated controls and track both corrected and lost moves. The V2 value probe trains on pairs with at least 16 visits per move. It evaluates the starting learner's two most probable legal moves using independent Stockfish scores, preserving mover perspective for child WDL. Average paired differences over seeds and resample whole games. The V2 probe report already expresses score changes in percentage points. Golden checkpoint reports store score changes as fractions, so multiply those by 100 once."
+    statement = "Runs controlled replay comparisons to separate move ranking, retention, position accuracy and value ordering."
+    description = "Freeze actor, replay split and source-game grouping. Compare matched copies from the same optimizer state. Use temperature controls and count retained fixes, reversions, gains and losses from third moves. The V2 value probe requires at least 16 visits per move for training and scores the starting learner's two leading legal moves independently, preserving mover perspective for child WDL. Average paired differences over seeds and resample whole games. The beta 15 studies distinguish practiced boards, legal variants and disjoint games. Record raw and averaged choices immediately and after common follow-up updates. Compare the moves actually selected using Stockfish win probability plus half draw probability. Identical choices contribute zero. The V2 and later offline reports give changes in percentage points. Original golden reports store fractions, so multiply those by 100 once. The dated AEL snapshot already uses percentage points."
     effects = ["io", "blocking"]
-    satisfies = [ref.requirement("search_knowledge_transfer")]
+    satisfies = [ref.requirement("search_knowledge_transfer"), ref.requirement("learning_retention")]
 }
 impl.Bind(ref.component("tooling").operation("probe_transfer")) {
     code = [impl.file("scripts/square768_transfer.py"), impl.file("scripts/preference_v2.py"), impl.file("scripts/preference_v2_report.py")]
     verified_by = [impl.symbol("test_transfer_game_boundaries_and_switch_counts"), impl.symbol("test_independent_siblings"), impl.symbol("test_opponent_sign_and_frozen_labels"), impl.symbol("test_gradient_routing"), impl.symbol("test_paired_bootstrap_uses_equal_training_seed_weights")]
-    unverified = [impl.Gap {reason = "Short and offline probes do not validate transfer over subsequent training updates or against the primary SF2600 protocol."}]
+    unverified = [impl.Gap {reason = "The bound verifiers cover the earlier probes. Later offline scripts, frozen inputs and fitted outputs are local. The dated snapshot records the protocols, estimates and source hashes. These comparisons cannot establish retention across live generations or strength against SF2600."}]
 }

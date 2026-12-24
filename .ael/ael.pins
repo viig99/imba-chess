@@ -305,6 +305,16 @@
           "file": "tests/test_preference_transfer.py",
           "signature_hash": "98710031a03677a8d1aa4d223bef7f05541ff1364064d55532c707203a750059",
           "body_hash": "825e04b143df9b03a0e6122d39107a0054fa5f60892e70f5b6f5ff4b66212c78"
+        },
+        "tests::test_preference_v3::test_future_window_excludes_current_and_ninth": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "e531fda83f6fd09a00dbb5041c7457d8a81b84658176df1dddc801ebac33628a",
+          "body_hash": "8547d7cfe8260d259f89d77b3e43fa645ceb3a2b6324a3131d49157eb0ca841f"
+        },
+        "tests::test_preference_v3::test_v3_perspective_prefix_terminal_and_policy": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "e3b99aeabf0ae73d6b3aaba43e18fd9c7ee660eb0d9ce2d1a246359ce380d540",
+          "body_hash": "9fde9282fd542955c915815aa92f2ef3389251a7da74f3f149aee922411027af"
         }
       }
     },
@@ -463,6 +473,11 @@
         }
       },
       "verifier_symbols": {
+        "tests::test_preference_beta::test_replay_applies_beta_only_to_quality": {
+          "file": "tests/test_preference_beta.py",
+          "signature_hash": "aefb509a45d454ba199a2e7ee4b304449125b9a2571f6724746ec4f64376b948",
+          "body_hash": "68df87c5cd2a658a8e34db0d403901226d6ff3ebeac2e9527f2d721fd95adead"
+        },
         "tests::test_preference_transfer::test_preference_loss": {
           "file": "tests/test_preference_transfer.py",
           "signature_hash": "b30dfee27e3aaea48e7e711a91d88b3a84351516dc047f364694da800e68e019",
@@ -477,16 +492,86 @@
     },
     "flow.preference_campaign": {
       "signatures": {
+        "scripts::extend_preference_v3::extend": {
+          "file": "scripts/extend_preference_v3.py",
+          "signature_hash": "b229692f46beb51de3a621e5653e533c9a80199387f0b3376759c08ed676b251"
+        },
+        "scripts::preference_beta15::campaign": {
+          "file": "scripts/preference_beta15.py",
+          "signature_hash": "ef9b9d35abd9b960c6018e830a7d63ad63aa6aae4876764b92052a796f03bdc4"
+        },
+        "scripts::preference_beta15::prepare": {
+          "file": "scripts/preference_beta15.py",
+          "signature_hash": "d80e01551b57e56c626c08d568a6864309ea007f64c2794a55f613d5084a2ebe"
+        },
         "scripts::preference_campaign::campaign": {
           "file": "scripts/preference_campaign.py",
           "signature_hash": "ef9b9d35abd9b960c6018e830a7d63ad63aa6aae4876764b92052a796f03bdc4"
+        },
+        "scripts::preference_v3::prepare": {
+          "file": "scripts/preference_v3.py",
+          "signature_hash": "d80e01551b57e56c626c08d568a6864309ea007f64c2794a55f613d5084a2ebe"
+        },
+        "scripts::preference_v3::stockfish": {
+          "file": "scripts/preference_v3.py",
+          "signature_hash": "7fa3f56c804a6b7d211c72170037772111608140b2dd80d72c20d06246f25398"
         }
       },
       "verifier_symbols": {
+        "tests::test_preference_beta::test_beta_config_is_the_only_change": {
+          "file": "tests/test_preference_beta.py",
+          "signature_hash": "5665f584c8bb70962e4a56b6cb565ea5949505f02879ae44b0f5c6445d6b32f0",
+          "body_hash": "8c536ce493b59c980b2129e0c8d46bfde0a15f06ffe069b4a977727f3ef8a88b"
+        },
+        "tests::test_preference_beta::test_beta_handoff": {
+          "file": "tests/test_preference_beta.py",
+          "signature_hash": "268bcb4ff81ebc3be4522e6036e4c6219b7849a03939384e445bd2610eef7064",
+          "body_hash": "1e1868c78a898fe4f5bc3228f07ced34ccc929690d18258e6ba1430c1f0dec83"
+        },
+        "tests::test_preference_beta::test_beta_rejects_early_transition": {
+          "file": "tests/test_preference_beta.py",
+          "signature_hash": "c6d9965e201d9ed37204cf16ae9517b2d000ce88b858b53a3dbfaf4f1999196a",
+          "body_hash": "d1a61abb1a6c12d1d849247370017ab6375bfa545a8a19235064f08492477a95"
+        },
+        "tests::test_preference_beta::test_beta_schedule": {
+          "file": "tests/test_preference_beta.py",
+          "signature_hash": "b668f14ca35b436e7e680e5e3cca9e3d36e479dea26c079794d7bc64b22d89a5",
+          "body_hash": "d9e1612d75b9fd87db477491142ab71096efb9df76977ab0aad665019aec96ae"
+        },
         "tests::test_preference_campaign::test_campaign_resumes_and_evaluates_before_advancing": {
           "file": "tests/test_preference_campaign.py",
           "signature_hash": "9f7da6e3b346c2759f5b774fe07092c2716b0b61ba036bfc0bfff2ac15cdfeda",
           "body_hash": "f06cade8c2792c623aacd0ca7571042639c81995480ba7eb2ac217a11230b2ef"
+        },
+        "tests::test_preference_v3::test_extension_schedule_and_stop": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "bf40110408880a7ab81e14420f44d4a865c2328255e0e21923d2ed1b748b18a8",
+          "body_hash": "184241ee869691b396fa5fed8c2f594284173255d494353f7006dbc586ab4799"
+        },
+        "tests::test_preference_v3::test_reject_early_v2_stop": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "becbbe1121592c7a17ce9b870bffeb058f12b0ef787b6db3bed8f8c77c44c394",
+          "body_hash": "21c2e2309145b14f279bedb656df0bf3ab89f837c7e22fdebd3853f37e7ebe46"
+        },
+        "tests::test_preference_v3::test_resume_with_preserved_benchmark_config": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "22f9a551a10c6d4de735c546ae1a5bfab004593377e1b44900ab3fd0abb60d2f",
+          "body_hash": "70ee883a04c6e5a2ace908afc4dcfb8329ea8790d290d107161ccd593c97f0a9"
+        },
+        "tests::test_preference_v3::test_stockfish_gates_fork_and_preserves_state": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "b7911fd7eff7ccd58b132ff73fdbd1d80543033de9f9c490e7c116a74db1341b",
+          "body_hash": "3a6ba2a8735cf04912f6a856ae02c09a33fe6a100a9506e14714f0f0a0a965f4"
+        },
+        "tests::test_preference_v3::test_v3_changes_only_main_target": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "faa30a48ec79743d8f6de05a37db027ba3a1b0af30284a3721b46d9a159d135b",
+          "body_hash": "d10847fa0584ec0a16a81c292ff9c3a7e18cb2716076a7b2c59b7a0b930f0af9"
+        },
+        "tests::test_preference_v3::test_v3_resume_schedule": {
+          "file": "tests/test_preference_v3.py",
+          "signature_hash": "c044ec1ecdff2c28df3c241db39fc852c77b31be70e90d7a2fe21cb06747b658",
+          "body_hash": "eea2f11f159742c18167431dc37bac15c6196f7ff02c1db5d7760d6d7714ce3e"
         }
       }
     },
