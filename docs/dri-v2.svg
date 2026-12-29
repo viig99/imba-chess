@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1120" viewBox="0 0 1440 1120" role="img" aria-labelledby="title desc">
+  <title id="title">DRI-V2 — How the chess model learns a new move</title>
+  <desc id="desc">Black is in check. The model prefers Ke8, but search recommends Kc8. Two models test both replies and give Kc8 leads of 23.34 and 26.23 game points per 100. Both exceed the five-point threshold. The full-strength extra loss falls to zero when Kc8 becomes twice as likely as Ke8. It supplements the beta 15 policy objective and the three-part value target.</desc>
+  <defs>
+    <!-- Original chess symbols on a 40-unit grid. -->
+    <path id="p" d="M10 34Q9 30 13 27Q17 22 16 17A7 7 0 1 1 24 17Q23 22 27 27Q31 30 30 34Z"/>
+    <path id="r" d="M7 6H13V11H17V6H23V11H27V6H33V15L29 19V27L33 31V34H7V31L11 27V19L7 15Z M11 18H29 M11 27H29"/>
+    <g id="b">
+      <path d="M6 34Q7 30 14 28L12 24Q8 18 13 12L20 4L27 12Q32 18 28 24L26 28Q33 30 34 34Z M15 28H25 M13 24H27"/>
+      <path d="M18 12L23 17" fill="none"/>
+    </g>
+    <g id="n">
+      <path d="M7 34Q7 29 13 27Q19 24 18 18L10 23L6 21Q4 19 7 16L12 10L13 5L18 8L23 6Q33 11 32 27L34 34Z M12 29H32"/>
+      <circle cx="14" cy="14" r="1.2" fill="currentColor"/>
+      <path d="M22 10Q29 14 28 24" fill="none" stroke="currentColor"/>
+    </g>
+    <g id="q">
+      <path d="M5 12L13 19L14 9L20 17L26 9L27 19L35 12L30 26H10Z M10 26H30L32 30L33 34H7L8 30Z M9 30H31"/>
+      <circle cx="5" cy="10" r="2"/><circle cx="14" cy="7" r="2"/>
+      <circle cx="26" cy="7" r="2"/><circle cx="35" cy="10" r="2"/>
+    </g>
+    <g id="k">
+      <path d="M20 4V13M16 8H24" stroke-width="3" fill="none"/>
+      <path d="M10 27Q3 19 8 14Q13 10 20 17Q27 10 32 14Q37 19 30 27L33 34H7Z M10 27Q20 24 30 27 M20 17V25"/>
+    </g>
+    <pattern id="squares" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="#f3efe3"/>
+      <path d="M40 0H80V40H40Z M0 40H40V80H0Z" fill="#aac2c4"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="1120" fill="#f6f7f3"/>
+  <g font-family="Arial, Liberation Sans, sans-serif" fill="#132f39">
+    <rect x="46" y="36" width="158" height="54" rx="12" fill="#113c43"/>
+    <text x="125" y="72" text-anchor="middle" font-size="29" font-weight="bold" fill="#fff">DRI-V2</text>
+    <text x="230" y="76" font-size="48" font-weight="bold" letter-spacing="-1.3">How the chess model learns a new move</text>
+    <text x="48" y="124" font-size="25" fill="#455f68">Black is in check. The model wants Ke8, but search recommends Kc8. How much should the model change?</text>
+
+    <rect x="40" y="154" width="1360" height="533" rx="22" fill="#fff" stroke="#d9e2de" stroke-width="2"/>
+    <path d="M445 184V657 M923 184V657" stroke="#dce5e2" stroke-width="2"/>
+    <g fill="#dcf1e9">
+      <circle cx="88" cy="203" r="21"/><circle cx="494" cy="203" r="21"/><circle cx="971" cy="203" r="21"/>
+    </g>
+    <g fill="#006b59" font-weight="bold" font-size="23" text-anchor="middle">
+      <text x="88" y="211">1</text><text x="494" y="211">2</text><text x="971" y="211">3</text>
+    </g>
+    <g font-weight="bold" font-size="27">
+      <text x="122" y="212">Find a disagreement</text>
+      <text x="528" y="212">Check both moves</text>
+      <text x="1005" y="212">Change the odds</text>
+    </g>
+  <!-- Move 30, Black to play. Board orientation is White at the bottom. -->
+  <g transform="translate(88 253)">
+    <rect width="320" height="320" fill="url(#squares)"/>
+    <rect x="80" width="40" height="40" fill="#087765"/>
+    <rect x="160" width="40" height="40" fill="#b44824"/>
+    <path d="M90 20H108M90 20L98 12M90 20L98 28M170 20H188M188 20L180 12M188 20L180 28" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+      <use xlink:href="#k" x="120" y="0" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#r" x="240" y="0" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="0" y="40" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#n" x="160" y="40" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="240" y="40" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#r" x="280" y="40" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="40" y="80" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#q" x="120" y="80" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#p" x="280" y="80" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="120" y="120" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="160" y="120" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#p" x="200" y="120" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#q" x="280" y="120" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="80" y="160" fill="#142d38" color="#eff7ed" stroke="#142d38"/>
+      <use xlink:href="#p" x="0" y="200" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#p" x="80" y="200" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#p" x="200" y="240" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#p" x="280" y="240" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#r" x="40" y="280" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#b" x="80" y="280" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#r" x="160" y="280" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+      <use xlink:href="#k" x="240" y="280" fill="#fffefa" color="#142d38" stroke="#142d38"/>
+    </g>
+    <g font-size="16" font-weight="bold" fill="#516974" text-anchor="middle">
+      <text x="-15" y="26">8</text><text x="20" y="341">a</text>
+      <text x="-15" y="66">7</text><text x="60" y="341">b</text>
+      <text x="-15" y="106">6</text><text x="100" y="341">c</text>
+      <text x="-15" y="146">5</text><text x="140" y="341">d</text>
+      <text x="-15" y="186">4</text><text x="180" y="341">e</text>
+      <text x="-15" y="226">3</text><text x="220" y="341">f</text>
+      <text x="-15" y="266">2</text><text x="260" y="341">g</text>
+      <text x="-15" y="306">1</text><text x="300" y="341">h</text>
+    </g>
+  </g>
+    <g font-size="18" font-weight="bold" text-anchor="middle">
+      <text x="188" y="245" fill="#006d59">Kc8</text>
+      <text x="268" y="245" fill="#a93e1e">Ke8</text>
+    </g>
+    <text x="248" y="625" font-size="21" text-anchor="middle" fill="#475f66">Before search</text>
+    <text x="163" y="657" font-size="24" font-weight="bold" text-anchor="middle" fill="#a93e1e">Ke8  91%</text>
+    <text x="333" y="657" font-size="24" font-weight="bold" text-anchor="middle" fill="#006d59">Kc8  9%</text>
+
+    <!-- Both actors evaluate the two continuations from Black's perspective. -->
+    <g font-size="23" fill="#3e565f">
+      <text x="478" y="263">Try each move. Give the opponent</text>
+      <text x="478" y="294">64 simulations to find a reply.</text>
+    </g>
+    <rect x="475" y="323" width="418" height="155" rx="12" fill="#f3f6f5"/>
+    <g font-size="21">
+      <text x="492" y="357" font-weight="bold">Points per 100</text>
+      <text x="492" y="407">Current model</text>
+      <text x="492" y="454">25 iterations earlier</text>
+      <path d="M492 372H875" stroke="#c9d7d6" stroke-width="1.5"/>
+      <g text-anchor="end" font-size="23" font-weight="bold" fill="#a93e1e">
+        <text x="770" y="357">Ke8</text>
+        <text x="770" y="407">13.13</text>
+        <text x="770" y="454">11.78</text>
+      </g>
+      <g text-anchor="end" font-size="23" font-weight="bold" fill="#006d59">
+        <text x="874" y="357">Kc8</text>
+        <text x="874" y="407">36.47</text>
+        <text x="874" y="454">38.01</text>
+      </g>
+    </g>
+    <text x="478" y="524" font-size="24" font-weight="bold">Smaller lead for Kc8</text>
+    <text x="886" y="524" font-size="27" fill="#00715c" font-weight="bold" text-anchor="end">+23.34</text>
+    <path d="M482 559H562" stroke="#cdd8da" stroke-width="12" stroke-linecap="round"/>
+    <path d="M562 559H642" stroke="#e9ae52" stroke-width="12"/>
+    <path d="M648 559H876" stroke="#09866d" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="855.4" cy="559" r="10" fill="#fff" stroke="#056858" stroke-width="5"/>
+    <g font-size="18" fill="#526670" text-anchor="middle">
+      <text x="482" y="593">0</text><text x="562" y="593">5</text><text x="642" y="593">10</text><text x="876" y="593">25</text>
+    </g>
+    <text x="478" y="626" font-size="22">Both leads must reach 5 points.</text>
+    <text x="478" y="657" font-size="22" font-weight="bold" fill="#006d59">At 10 or more, use full weight.</text>
+
+    <g font-size="23" fill="#3e565f">
+      <text x="955" y="263">The extra loss falls as the model</text>
+      <text x="955" y="294">becomes more willing to play Kc8.</text>
+    </g>
+    <text x="957" y="330" fill="#475f66" font-weight="bold" font-size="20">Extra loss</text>
+    <text x="958" y="510" fill="#475f66" font-size="18">0</text>
+  <!-- Per-position contribution. Horizontal distance measures log odds. -->
+  <g>
+    <path d="M979 354 Q1112.8 504 1246.5 504H979Z" fill="#e0f2e9"/>
+    <path d="M979 354V504H1336" fill="none" stroke="#b0c4c7" stroke-width="2"/>
+    <path d="M1246.5 343V504" stroke="#60858b" stroke-dasharray="5 6" stroke-width="2"/>
+    <path d="M979 354 Q1112.8 504 1246.5 504H1336" stroke="#087765" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="979" cy="354" r="8.5" fill="#b44824" stroke="white" stroke-width="3"/>
+    <circle cx="1246.5" cy="504" r="8.5" fill="#087765" stroke="white" stroke-width="3"/>
+    <g font-weight="bold" font-size="20">
+      <text x="995" y="360" fill="#a13919">1.13</text>
+      <text x="1246.5" y="330" text-anchor="middle" fill="#087765">Stops here</text>
+    </g>
+    <text x="979" y="535" text-anchor="middle" font-size="19" font-weight="bold" fill="#ae4929">1∶10</text>
+    <text x="1123.1" y="535" text-anchor="middle" font-size="19" font-weight="bold" fill="#4e636b">1∶2</text>
+    <text x="1184.8" y="535" text-anchor="middle" font-size="19" font-weight="bold" fill="#4e636b">1∶1</text>
+    <text x="1246.5" y="535" text-anchor="middle" font-size="19" font-weight="bold" fill="#087765">2∶1</text>
+    <text x="1328" y="535" text-anchor="middle" font-size="19" font-weight="bold" fill="#4e636b">5∶1</text>
+  </g>
+    <text x="1155" y="571" text-anchor="middle" fill="#475f66" font-size="20">Odds of Kc8 over Ke8 · log scale</text>
+    <rect x="950" y="594" width="419" height="76" rx="12" fill="#e8f5ef"/>
+    <text x="969" y="625" font-weight="bold" font-size="22" fill="#006d59">Stop the extra correction when</text>
+    <text x="969" y="654" font-weight="bold" font-size="22" fill="#006d59">Kc8 is twice as likely as Ke8.</text>
+
+    <!-- The policy and value terms have different sets of supervised turns. -->
+    <rect x="40" y="712" width="1360" height="366" rx="22" fill="#132f39"/>
+    <text x="79" y="765" fill="#fff" font-size="32" font-weight="bold">Three parts of the training loss</text>
+    <text x="1360" y="764" text-anchor="end" fill="#c4dbdc" font-size="21">Fast turns in decided games train only the position value.</text>
+    <path d="M78 792H1362 M485 820V1043 M969 820V1043" stroke="#426069" stroke-width="1.5"/>
+    <g font-size="28" font-weight="bold">
+      <text x="79" y="846" fill="#a8d6ff">Base policy</text>
+      <text x="528" y="846" fill="#80e0bb">DRI-V2 correction</text>
+      <text x="1010" y="846" fill="#f9d186">Position value</text>
+    </g>
+    <g font-size="23" fill="#fff" font-weight="bold">
+      <text x="79" y="895">½ × (copy + anchor − 15 × gain)</text>
+      <text x="528" y="895">0.25 × ½ × weight × gap²</text>
+      <text x="1010" y="895">Predict loss, draw or win</text>
+    </g>
+    <g font-size="22" fill="#deebed">
+      <text x="79" y="941">Copy the search probabilities.</text>
+      <text x="79" y="979">Stay near the original policy.</text>
+      <text x="79" y="1017">Favor moves with higher scores.</text>
+      <text x="528" y="941">Use the smaller lead for weight.</text>
+      <text x="528" y="979">Gap is the missing log odds.</text>
+      <text x="528" y="1017">A larger gap gives a larger push.</text>
+      <text x="1085" y="941">Final result</text>
+      <text x="1085" y="979">Search now</text>
+      <text x="1085" y="1017">Next eight searches</text>
+    </g>
+    <g font-size="22" fill="#f9d186" font-weight="bold">
+      <text x="1010" y="941">25%</text><text x="1010" y="979">25%</text><text x="1010" y="1017">50%</text>
+    </g>
+    <g fill="#23434c" stroke="#608088" stroke-width="1.5">
+      <circle cx="485" cy="923" r="20"/><circle cx="969" cy="923" r="20"/>
+    </g>
+    <path d="M476 923H494M485 914V932M960 923H978M969 914V932" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <text x="48" y="1107" font-size="18" fill="#4d6770">Square768   /   Replay study, checkpoint 2301   /   Game 2872, ply 59</text>
+    <text x="1390" y="1107" text-anchor="end" font-size="18" fill="#4d6770">All move scores shown are self-play estimates.</text>
+  </g>
+</svg>

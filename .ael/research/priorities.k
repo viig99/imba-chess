@@ -9,7 +9,7 @@ ael.Requirement("sustained_self_improvement") {
     description = "The goal is a repeatable cycle. Search finds better moves, training makes those choices persist on unseen positions, and the improved model enables stronger search in the next generation. Measure cumulative strength against the starting checkpoint and incremental strength against recent checkpoints. Report both colors on matched starts, the search budget, outcome counts and uncertainty over opening pairs."
 }
 impl.Bind(ref.requirement("sustained_self_improvement")) {
-    unverified = [impl.Gap {reason = "The fixed beta 15 branch compares 2151, 2301 and 2451 against 2126 and recent opponents. No repeated gain has been established. The 2451 result against 2301 favors the older checkpoint. A matched continuation at beta 10 is missing."}]
+    unverified = [impl.Gap {reason = "The fixed beta 15 branch compares 2151, 2301 and 2451 against 2126 and recent opponents. No repeated gain has been established. The 2451 result against 2301 favors the older checkpoint. A matched continuation at beta 10 is missing. The DRI-V2 comparison uses fixed replay and leaves repeated online gains open."}]
 }
 
 ael.Requirement("search_knowledge_transfer") {
@@ -33,7 +33,7 @@ impl.Bind(ref.requirement("learning_retention")) {
 ael.Decision("evidence_for_sustained_learning") {
     title = "Evidence for sustained learning"
     statement = "Require persistent improvements in held-out decisions and repeated gains in matched play before concluding that self-play keeps improving."
-    rationale = "V1 improved its distribution score early. V2 and V3 failed to show repeated first-choice and match gains. V3 recovered position accuracy but lost 49 of 156 earlier first-choice gains by 1926. At beta 15, the mean move score rose through 2451 while first-choice intervals against 2126 still included zero. Extra policy weight improved first choices on practiced boards. On later games gains from switches toward search were largely offset by losses from leaving other good choices. These results leave the cause and the size of remaining gains open."
+    rationale = "V1 improved its distribution score early. V2 and V3 failed to show repeated first-choice and match gains. V3 recovered position accuracy but lost 49 of 156 earlier first-choice gains by 1926. At beta 15, the mean move score rose through 2451 while first-choice intervals against 2126 still included zero. Extra policy weight improved first choices on practiced boards. On later games gains from switches toward search were largely offset by losses from leaving other good choices. These results leave the cause and the size of remaining gains open. DRI-V2 improved the paired game score against beta 15 even as unaided first-choice scores fell slightly. Separate the two effects in future comparisons."
     description = "Compare successive training windows at matched exposure and search cost. Check whether later search still finds useful corrections, whether the learner retains them, and whether those gains carry into play. Use the standard SF2600 match as the external strength check. Report inconclusive comparisons explicitly when uncertainty leaves both improvement and regression plausible."
     rejected_alternatives = {
         training_loss_alone = "Lower loss on replay can coexist with stagnant playing strength."
@@ -69,6 +69,7 @@ ael.Decision("evidence_for_sustained_learning") {
         ref.measure("preference_fresh_weighting"),
         ref.measure("preference_rate_exposure"),
         ref.measure("preference_decision_balance"),
+        ref.measure("preference_dri_v2"),
         ref.measure("preference_paired_play"),
         ref.measure("preference_v2_sf2600"),
     ]
@@ -82,8 +83,8 @@ ext.ResearchPriorities("research_focus") {
         ref.requirement("search_knowledge_transfer"),
         ref.requirement("learning_retention"),
     ]
-    as_of = "2026-12-23"
-    rationale = "Use V3 with fixed beta 15 as the control. The live run paused at 2451. This setting has no demonstrated strength advantage over beta 10. On familiar positions the learner usually moves the suggested move up but rarely changes a confident first choice. More practice produces more local switches. A similar push can persist where the right move reverses, and gains on separate games remain uncertain. Test when a correction should carry over and when the model should preserve its original decision."
+    as_of = "2026-12-29"
+    rationale = "Use DRI-V2 for new runs and retain V3 with fixed beta 15 as the matched control. The live beta 15 run paused at 2601. DRI-V2 scored 52.21% in paired play against that objective on frozen replay copies. It lost 0.0212 percentage points on unaided decisions. Check whether the benefit with search persists across new generations, and whether the extra computation is worthwhile."
     high_confidence = [
         "Model architecture. Square768 V2 is the working baseline. It has a verified supervised handoff and CPU decode parity, and two 750-game benchmarks near 65 percent against SF2600. The individual effect of each V2 spatial change remains open.",
         "Search discovers better moves. In supported positions, forced-choice games favor the search correction by 16.02 percentage points. Confidence is highest where both moves have enough visits and a clear value gap.",
@@ -94,11 +95,11 @@ ext.ResearchPriorities("research_focus") {
     ]
     low_confidence = [
         "Search-to-model transfer. Practice can improve related positions, yet it can also raise the same move on variants requiring opposite decisions. The effect on new games and later play remains uncertain.",
-        "Policy loss. Plain cross-entropy, adaptive beta, ranking, preservation and extra weight on hard examples have not established a replacement for the control. Direction on isolated logits, adoption after training and better decisions on new games are different outcomes.",
+        "Policy loss. The new default has evidence for a paired-play gain on fixed replay. Its effect on unaided decisions was negative and the external comparison remains inconclusive. A change to the logits on a training example alone cannot establish transfer.",
         "Value loss. The short auxiliary-removal probe barely changed the scores. V2 had higher position error at 1601. V3 lowered that error by 0.234 percentage points at 1926 relative to 1601, roughly offsetting the V2 increase. The contribution of future search versus reduced outcome weight remains unresolved.",
     ]
     focus_order = [
-        "1. Finish the matched tests of extra policy weight and the deeper check on changed first choices. Keep the original comparisons separate from follow-ups. On different games measure both gains and losses by the initial odds, with raw weights and EMA before and after further updates.",
+        "1. Compare DRI-V2 with beta 15 over successive generations. Track the number of eligible, checked and supported pairs, active loss, cost per iteration and strength per unit of compute. Test both first choices without search and matched play with search. Report gains and regressions against fixed and recent checkpoints.",
         "2. Test whether the learner distinguishes similar positions requiring opposite choices, including close alternatives where most switches occur. Keep the search targets, data, optimizer state and budget matched. Replicate any gain on disjoint games. Before promotion compare against fixed and recent checkpoints in matched play, then check SF2600.",
         "3. Isolate value supervision. Start from identical optimizer state and replay. Compare V2 and V3 with a control using 25% outcome and 75% current search to separate future information from reduced outcome weight. Measure position error, clear move ordering and matched strength before promotion.",
     ]
@@ -123,6 +124,7 @@ ext.ResearchPriorities("research_focus") {
         ref.measure("preference_fresh_weighting"),
         ref.measure("preference_rate_exposure"),
         ref.measure("preference_decision_balance"),
+        ref.measure("preference_dri_v2"),
         ref.measure("preference_paired_play"),
         ref.measure("preference_v2_sf2600"),
         ref.component("tooling").operation("probe_transfer"),

@@ -244,7 +244,15 @@
       "signatures": {
         "src::imba_chess::self_play::collector::play_game": {
           "file": "src/imba_chess/self_play/collector.py",
-          "signature_hash": "bc67dd16e51f10edee656712d67261aba4db1bcc243c5aac93206a31cf2b5432"
+          "signature_hash": "97a1087d31dec90a2718e39e0fb98f7f964b74575bdfeabc3443f48ca4cdc5a3"
+        },
+        "src::imba_chess::self_play::dri::HistoryFilter::record": {
+          "file": "src/imba_chess/self_play/dri.py",
+          "signature_hash": "2cc9b9f6aa44fc79449733c2e24f85bab97952930f63c6a7acfc23c0ee7cd319"
+        },
+        "src::imba_chess::self_play::dri::ReplyChecks::check": {
+          "file": "src/imba_chess/self_play/dri.py",
+          "signature_hash": "d8febcaa469ecabc787e245627ce4cdb238eb621cb482e0e5edcf14772709d92"
         },
         "src::imba_chess::self_play::streaming::StreamingStarts": {
           "file": "src/imba_chess/self_play/streaming.py",
@@ -252,6 +260,16 @@
         }
       },
       "verifier_symbols": {
+        "tests::test_dri_v2::test_dri_visited_mate_proves_opponent_win": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "93c9280af8d29f023bd57e0753be3fc1538e9b67f86bc6a7f12a656fdd81e910",
+          "body_hash": "e5e60f0617944cc5a15e9a6af9cb5d624b786ff37cd6109549f7fb42a1f2ed7b"
+        },
+        "tests::test_dri_v2::test_dri_worker_models_legality_and_deduplication": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "549d622e062eff55f000692cd8bc38fc4313c6141bcf3af083ae988e08794ef5",
+          "body_hash": "bd40f7b50ba605e6cad704f58cb3d3f83da1db6bf0044bf5288d99e31c90fc8b"
+        },
         "tests::test_self_play::test_playout_cap_decided_games_use_the_fast_search_without_policy_targets": {
           "file": "tests/test_self_play.py",
           "signature_hash": "27c0e4e4311af99d1b4c36e378c2fb984268411631c8e6ff15676c12b1cf9832",
@@ -298,9 +316,23 @@
         "src::imba_chess::self_play::dataset::reconstruct": {
           "file": "src/imba_chess/self_play/dataset.py",
           "signature_hash": "6275c672fdd32a3b353ddb082e8936a3a2a681f56959ab25aefcbab891ccf38c"
+        },
+        "src::imba_chess::self_play::dri::evidence_weight": {
+          "file": "src/imba_chess/self_play/dri.py",
+          "signature_hash": "2541cc30efa29ef81b5ff1f6af9033ff13add11c8c80f320ca8a990d5e758845"
         }
       },
       "verifier_symbols": {
+        "tests::test_dri_v2::test_dri_documented_king_example": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "6e3c3dfec2623f4612a7544c8ed352c7ca3106615294a46c403f731c8c944638",
+          "body_hash": "7ae529d36bff02a2ce4faa900885cbb77179ab94aef3f50efc0a4d01584fa4c8"
+        },
+        "tests::test_dri_v2::test_dri_rejects_corrupt_or_misaligned_evidence": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "c6a7c950b7e49accf5240d671bdfd10c57f6d72da7fb3e1bf587bc03c0aea365",
+          "body_hash": "7e6c5d299ec0a55b37cb46583616b63de806c61fd2d4d88c0d12fca5fc28d3d3"
+        },
         "tests::test_preference_transfer::test_preference_replay_alignment": {
           "file": "tests/test_preference_transfer.py",
           "signature_hash": "98710031a03677a8d1aa4d223bef7f05541ff1364064d55532c707203a750059",
@@ -376,12 +408,30 @@
     },
     "operation.tooling::run_stage_two": {
       "signatures": {
+        "scripts::run_self_play::_dri_reference": {
+          "file": "scripts/run_self_play.py",
+          "signature_hash": "9e75ac5048f41c7e01a8a1c801bdd07054a716a39333a9655b8901bfa7606e9d"
+        },
+        "scripts::run_self_play::_remember_actor": {
+          "file": "scripts/run_self_play.py",
+          "signature_hash": "bcf66fdf2ca36c716f4e0650a1704967774d971e294e4fc445739e80af1f2d59"
+        },
         "scripts::run_self_play::main": {
           "file": "scripts/run_self_play.py",
           "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5"
         }
       },
       "verifier_symbols": {
+        "tests::test_dri_v2::test_dri_exact_default_lag_and_rollover": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "669be6a3c9d0681ef6162b0856951a1f11fa3e655052489209a7cc025edfc267",
+          "body_hash": "c3d829b946dc63e7baa7a806f6c97880368dba7e0a6dc5257964fdad5b7efa2c"
+        },
+        "tests::test_dri_v2::test_dri_runner_migrates_warms_up_and_recovers": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "12a415fc4cb6e3000182399d57b33d3f1791e26dd67eedc97ca8e6ddfba82675",
+          "body_hash": "4f16163a201b3f8e542852c43e105a1c13345a2c0433ec8b7b4a92c6833da4bd"
+        },
         "tests::test_self_play::test_runner_resumes_a_crash_before_the_first_full_save": {
           "file": "tests/test_self_play.py",
           "signature_hash": "ebdcfb28c7a9a589ad8cf2d20939042cc4b8d8a0304fe25f4890efe7c247ff0b",
@@ -473,6 +523,16 @@
         }
       },
       "verifier_symbols": {
+        "tests::test_dri_v2::test_dri_matches_squared_gap_gradients_with_packed_legal_rows": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "377c610a2e130ed7184fcf7e753c821cb2abb7563700319ddf858116c958a4df",
+          "body_hash": "9be29495872831ee3dc03fc7ff08c3c988146d53bbc331c925261852aef41484"
+        },
+        "tests::test_dri_v2::test_dri_old_replay_and_fast_turns_keep_the_base_loss": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "9b8d87d81569793e1a77a59231cb29238d9c3bca74650527546b938f902575e8",
+          "body_hash": "af5a81100f834f390b9464c420dd4764f553290e8dc7ccf72d7b5245ecc0c6ec"
+        },
         "tests::test_preference_beta::test_replay_applies_beta_only_to_quality": {
           "file": "tests/test_preference_beta.py",
           "signature_hash": "aefb509a45d454ba199a2e7ee4b304449125b9a2571f6724746ec4f64376b948",
@@ -586,6 +646,26 @@
           "file": "tests/test_self_play_streaming.py",
           "signature_hash": "6d58f4c8bd4248a0b3ed69137904d66f0fd9beb41a55a286262b055bd99fe479",
           "body_hash": "a99d0efde9739e1924cac045345635b7c219759368eec32e2d8dec29fe2071c0"
+        }
+      }
+    },
+    "config.self_play::dri_v2": {
+      "signatures": {
+        "src::imba_chess::self_play::config::DriV2Config": {
+          "file": "src/imba_chess/self_play/config.py",
+          "signature_hash": "416a565bf3c392ecd00732bfa4ce805cfa541eb0bfa8e86954388d637868a424"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_dri_v2::test_dri_default_and_legacy_config_identity": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "7016a6c69948612916af02fb9df66d30d77b514e5cdaf10bbde247a86d7490a7",
+          "body_hash": "82afbe5d84c83bba0e230d3fb013694df88600b25c619ac87b385a62c5388e66"
+        },
+        "tests::test_dri_v2::test_dri_invalid_config": {
+          "file": "tests/test_dri_v2.py",
+          "signature_hash": "f12a785b86f0a3b3ab7dac4413373a61e055122ddcb3fd362bc5801e47ededbb",
+          "body_hash": "0159c7fb3cb3fcc428aa2013ad21a4702660f975c769d906732039277a3b397d"
         }
       }
     },

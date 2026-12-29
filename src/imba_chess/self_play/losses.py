@@ -43,6 +43,21 @@ def self_play_loss(output, batch, *, value_weight=1.0, auxiliary_value_weight=1.
         beta = batch.get("preference_beta", 10.0)
         weighted_policy_loss = 0.5 * (policy_loss + anchor - beta * gain)
         preference_metrics = dict(policy_expected_gain=gain, policy_anchor_kl=anchor)
+        if "dri_weight" in batch:
+            # Both favorites come from replay. Only the current log odds change.
+            old = actor.masked_fill(~mask, -torch.inf).argmax(-1, keepdim=True)
+            new = target.masked_fill(~mask, -torch.inf).argmax(-1, keepdim=True)
+            shortfall = torch.relu(
+                batch["dri_margin"] + legal_logits.gather(1, old) - legal_logits.gather(1, new)
+            ).squeeze(1)
+            weight = batch["dri_weight"].to(logits.device).detach() * has_policy
+            dri = .5 * batch["dri_coefficient"] * (weight * shortfall.square()).sum() / policy_count
+            weighted_policy_loss = weighted_policy_loss + dri
+            preference_metrics.update(
+                dri_loss=dri,
+                dri_supported_fraction=(weight > 0).sum() / policy_count,
+                dri_active_fraction=((weight > 0) & (shortfall > 0)).sum() / policy_count,
+            )
     value_logits = output["value_logits"].index_select(0, indices).float()
     wdl = batch["value_target"].to(logits.device).index_select(0, indices).float()
     value_log_probs = F.log_softmax(value_logits, -1)

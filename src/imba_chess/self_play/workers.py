@@ -41,6 +41,7 @@ import torch
 
 from imba_chess.eval.batch_scheduler import BatchScheduler
 from .collector import CollectionPhase, launch_game, raise_game_error
+from .dri import ReplyChecks
 
 POSITION_COUNTERS = ("neural_evaluations", "simulations", "terminal_hits", "depth_cutoffs")
 
@@ -218,6 +219,7 @@ class CollectionWorkers:
         on_game=lambda game: None,
         skip_ids=(),
         metrics=None,
+        dri_reference=None,
     ):
         """Same contract as collector.collect; runtime supplies the actor weights."""
         if config is not self.config and config.identifier != self.config.identifier:
@@ -254,6 +256,7 @@ class CollectionWorkers:
             for connection, count in zip(self.connections, games):
                 connection.send(("phase", dict(
                     weights=str(self.weights_path),
+                    dri_reference=dri_reference,
                     actor_id=actor_id,
                     config_id=config.identifier,
                     concurrent_games=count,
@@ -359,8 +362,11 @@ def _worker_main(connection, config, checkpoint, device, cpu_threads, runtime_lo
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         torch.set_num_threads(cpu_threads)
         runtime, max_positions = runtime_loader(config, Path(checkpoint), device)
-        connection.send(("ready", max_positions))
         carry = _Carry()
+        if config.learning.dri_v2 is not None:
+            previous, _ = runtime_loader(config, Path(checkpoint), device)
+            carry.checks = ReplyChecks(config.learning.dri_v2, previous)
+        connection.send(("ready", max_positions))
         while True:
             message = connection.recv()
             if message[0] == "exit":
@@ -370,10 +376,20 @@ def _worker_main(connection, config, checkpoint, device, cpu_threads, runtime_lo
             weights = torch.load(job["weights"], map_location="cpu", weights_only=True)
             runtime.model.load_state_dict(weights)
             del weights
+            if carry.checks:
+                reference = job["dri_reference"]
+                carry.checks.reference = None
+                if reference:
+                    weights = torch.load(reference["path"], map_location="cpu", weights_only=True)
+                    carry.checks.previous.model.load_state_dict(weights["model"])
+                    del weights
+                    carry.checks.reference = reference["actor_id"]
             # Paused games hold no search state: they stopped between moves.
             getattr(runtime, "clear_caches", lambda: None)()
             paused = _play_phase(connection, runtime, config, max_positions, job, stop, carry)
             getattr(runtime, "clear_caches", lambda: None)()
+            if carry.checks:
+                getattr(carry.checks.previous, "clear_caches", lambda: None)()
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()  # Return search memory for training/evaluation.
             connection.send(("phase_done", paused))
@@ -391,6 +407,7 @@ class _Carry:
 
     def __init__(self):
         self.scheduler = None
+        self.checks = None
         self.actor_id = None
         self.launches_ended = False
 
@@ -441,13 +458,14 @@ def _play_phase(connection, runtime, config, max_positions, job, stop, carry):
             max_positions=max_positions,
             should_stop=lambda: stop.value,
             on_position=on_position,
+            reply_checks=carry.checks,
             **pausing,
         )
 
     def scheduler(game_factory):
         return BatchScheduler(
             game_factory=game_factory,
-            executors=runtime.executors,
+            executors=carry.checks.executors(runtime) if carry.checks else runtime.executors,
             concurrent_games=job["concurrent_games"],
             on_game_done=lambda gid, game: connection.send(("game", gid, game)),
             on_game_error=raise_game_error,

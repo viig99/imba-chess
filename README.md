@@ -6,9 +6,19 @@ Can a chess model keep a move it only found by looking ahead? Imba learns from h
 
 **[Watch How the Chess Model Learns](Inside-Imba.mp4?raw=true)** · 2 min 52 s · 1440p at 60 fps with narration, captions and original music · [Text transcript with timestamps](docs/inside-imba.vtt) · [Earlier 38-second film](Inside-One-Move.mp4?raw=true)
 
-## Results through December 19, 2026
+## Current self-play objective
 
-**V3 improved position estimates against its starting checkpoint. We still haven't established that it plays stronger chess.** The latest completed position test is at 1926, the latest paired match at 1851 and the latest Stockfish match at 1751.
+**[DRI-V2](docs/dri-v2.md)** is the [default training recipe](config/self_play.toml) for Square768. It keeps the [β = 15 policy](config/self_play_preference_beta15.toml) and the V3 position target. When search changes its favorite, two models each try both moves and look for replies. If both see a gain of at least five points per 100, the learner gives that pair extra attention. The extra pressure stops once the new move is twice as likely as the old one.
+
+[![DRI-V2 explained on a real chess position. Two reply checks favor Kc8 over Ke8. The ranking correction supplements the base move loss and position value.](docs/dri-v2.svg)](docs/dri-v2.md)
+
+**December 29, 2026 · Matched replay study.** With 256 simulations per move, DRI-V2 scored **52.21%** against β = 15 over 2,400 games (95% interval 50.75–53.67%). Without search, its first choices scored **0.0212 percentage points lower** on 667,034 held-out positions. Against SF2600 the difference was +2.23 points (−1.00 to +5.77). Whether the advantage in paired play persists over successive generations remains open.
+
+[Equations, settings and example](docs/dri-v2.md) · [Study data](.ael/evidence/dri-v2-2026-12-29.json) · [Starting or migrating a run](docs/dri-v2.md#starting-and-resuming) · [Training pipeline](docs/training-pipelines.md)
+
+## Earlier results through December 19, 2026
+
+**V3 improved position estimates against its starting checkpoint.** At the time of this snapshot the latest position test was at 1926, the paired match at 1851 and the Stockfish match at 1751.
 
 | Averaged checkpoint | Wins | Draws | Losses | Score vs SF2600 |
 | --- | ---: | ---: | ---: | ---: |
@@ -55,11 +65,11 @@ V1 combines cross-entropy and the score-based term in equal parts. [The exact lo
 
 **The square transformer** represents all 64 squares, including empty ones. Three layers with two heads each exchange information between 64-feature square tokens. Each head learns how much to favor a signed rank and file offset wherever it occurs. The film shows the actual bias tables from checkpoint 1751. Diagonals, straight lines and knight jumps appear in different heads. These weights show learned geometry, only one part of the attention calculation. Six 768-wide layers with 12 heads read the game history. Move scores include a direct interaction between origin and destination. Four learned queries pool information for the value prediction.
 
-**[Post-training](config/self_play_preference_v3.toml)** starts one quarter of games from the initial board. The remaining quarters use human continuations after 1–30, 31–70 or 71–120 half-moves. Gumbel noise gives less likely moves a chance to enter a shortlist of up to 16. Search tests replies and repeatedly halves the field, normally spending 256 simulations. Fast 64-simulation turns in decided games train only position value. Each iteration adds about 640 games to a rolling window of 500,000 positions with a 2× reuse target.
+**[Post-training](config/self_play.toml)** starts one quarter of games from the initial board. The remaining quarters use human continuations after 1–30, 31–70 or 71–120 half-moves. Gumbel noise gives less likely moves a chance to enter a shortlist of up to 16. Search tests replies and repeatedly halves the field, normally spending 256 simulations. Fast 64-simulation turns in decided games train only position value. Each iteration adds about 640 games to a rolling window of 500,000 positions with a 2× reuse target.
 
 ## Picking up the study
 
-The [AEL specification](.ael/system.k) records [research priorities](.ael/research/priorities.k) and the [campaign](.ael/self_play/collection.k). For the live run, read `artifacts/preference-v3/long/rl/state.json` first. Check for an active runner before launching another. A checkout includes the code and snapshot. Checkpoints, replay shards, stream state, the Lichess source, monitor seeds and golden labels are separate artifacts.
+The [AEL specification](.ael/system.k) records the [objective](.ael/training/training.k), [research priorities](.ael/research/priorities.k) and [campaign](.ael/self_play/collection.k). On December 29 the β = 15 campaign was paused at iteration 2601 in collection. Check `artifacts/preference-beta15/long/rl/state.json`, the `STOP` marker and running processes before restarting. Changing the default does not migrate an existing checkpoint. Checkpoints, replay shards, stream state, the Lichess source, monitor seeds and golden labels are separate artifacts.
 
 ```sh
 ael map
@@ -67,7 +77,7 @@ ael inspect decision.research_focus --full
 ael inspect flow.preference_campaign --full
 ael check --strict
 uv run python scripts/build_static_move_vocab.py --config config/imba_chess_square768_v2.toml
-uv run --extra dev python -m pytest -q tests/test_preference_v3.py
+uv run --extra dev python -m pytest -q tests/test_dri_v2.py tests/test_preference_beta.py
 ```
 
-With the original CUDA environment and artifacts restored, [preference_v3.py](scripts/preference_v3.py) takes a V2 run paused at 1601 through 1751. [extend_preference_v3.py](scripts/extend_preference_v3.py) checks the 1751 benchmark, runs through 1951 and schedules another SF2600 match. Use `uv run --no-sync python scripts/extend_preference_v3.py` to resume the extension. A `STOP` file in the branch's `long` directory requests a pause between blocks. The next question is whether new first-choice improvements persist across updates and translate into repeated gains against recent opponents.
+For historical reproduction, [preference_v3.py](scripts/preference_v3.py) takes a V2 run paused at 1601 through 1751. [extend_preference_v3.py](scripts/extend_preference_v3.py) extends V3 through 1951. [preference_beta15.py](scripts/preference_beta15.py) forks V3 at 2126. These campaign scripts select their own recipes. New DRI-V2 runs use [run_self_play.py](scripts/run_self_play.py).

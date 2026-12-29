@@ -27,23 +27,23 @@ impl.Bind(ref.component("training").state("learner_checkpoint")) {
 ael.Operation(ref.component("training"), "learn_from_replay") {
     title = "Learn from replay"
     statement = "Updates the network from replay targets and writes the optimizer and EMA alongside the learner checkpoint."
-    description = "Preference V2, V3 and the fixed beta 15 continuation use LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
+    description = "Preference V2, V3, the fixed beta 15 control and DRI-V2 use LR 5e-5, EMA .995, 500,000 replay positions, 640 fresh games per iteration, 2x reuse and accumulation of four 1,024-token microbatches. The parsed TOML is authoritative for numeric settings. Full restart loads checkpoint state. Transferring an optimizer on initial startup requires explicit --initialize-optimizer."
     calls = [ref.component("self_play").operation("rebuild_targets")]
     writes = [ref.component("training").state("learner_checkpoint")]
     preserves = [ref.invariant("disable_auxiliary_wdl")]
 }
 impl.Bind(ref.component("training").operation("learn_from_replay")) {
     code = [impl.symbol("Stage2Trainer::begin_phase"), impl.symbol("Stage2Trainer::train"), impl.symbol("self_play_loss")]
-    verified_by = [impl.symbol("test_preference_loss"), impl.symbol("test_trainer_overfit_and_exact_resume"), impl.symbol("test_replay_applies_beta_only_to_quality")]
+    verified_by = [impl.symbol("test_preference_loss"), impl.symbol("test_trainer_overfit_and_exact_resume"), impl.symbol("test_replay_applies_beta_only_to_quality"), impl.symbol("test_dri_matches_squared_gap_gradients_with_packed_legal_rows"), impl.symbol("test_dri_old_replay_and_fast_turns_keep_the_base_loss")]
 }
 
 ael.Config(ref.component("training"), "auxiliary_value_weight") {
     title = "Auxiliary value weight"
     statement = "The auxiliary value weight controls whether auxiliary WDL contributes to the learner's total loss."
-    description = "Preference V2, V3 and the fixed beta 15 continuation set this to zero and retain the existing Aux3 head weights in checkpoints. The three auxiliary discounts have no effect on the loss at zero weight."
+    description = "Preference V2, V3, the fixed beta 15 control and DRI-V2 set this to zero and retain the existing Aux3 head weights in checkpoints. The three auxiliary discounts have no effect on the loss at zero weight."
 }
 impl.Bind(ref.component("training").config("auxiliary_value_weight")) {
-    code = [impl.file("config/self_play_preference_v2.toml"), impl.file("config/self_play_preference_v3.toml"), impl.file("config/self_play_preference_beta15.toml"), impl.symbol("Stage2Trainer")]
+    code = [impl.file("config/self_play_preference_v2.toml"), impl.file("config/self_play_preference_v3.toml"), impl.file("config/self_play_preference_beta15.toml"), impl.file("config/self_play.toml"), impl.symbol("Stage2Trainer")]
 }
 
 ael.Operation(ref.component("tooling"), "fork_preference_v2") {
@@ -62,9 +62,30 @@ impl.Bind(ref.component("tooling").operation("fork_preference_v2")) {
 ael.Decision("preference_transfer_policy") {
     title = "Actor-relative policy objective"
     statement = "Preference Transfer blends search-policy distillation with a conservative improvement term on eligible legal moves."
-    description = "For generating actor p, learner q, search policy T and completed move values Q on the win-minus-loss scale, average 0.5 CE(T,q) + 0.5 [KL(q || p) - beta sum((q-p) Q)] over policy-eligible positions. Hold p, T and Q fixed. Fill unvisited Q from the same mixed estimate as Gumbel and disable surprise weighting. V1 through V3 use the default beta of 10. The continuation from V3 iteration 2126 sets preference_beta to 15, increasing only the reward for shifting probability toward higher-scored moves. Fast plies skip the policy loss. V3 and its continuation add main WDL cross-entropy with weight 1 over all supervised positions. The move-quality term trains the policy through shared features. The value head receives its direct supervision from WDL, with no relative or auxiliary loss."
+    description = "For generating actor p, learner q, search policy T and completed move values Q on the win-minus-loss scale, average 0.5 CE(T,q) + 0.5 [KL(q || p) - beta sum((q-p) Q)] over policy-eligible positions. Hold p, T and Q fixed. Fill unvisited Q from the same mixed estimate as Gumbel and disable surprise weighting. V1 through V3 use the default beta of 10. The continuation from V3 iteration 2126 sets preference_beta to 15, increasing only the reward for shifting probability toward higher-scored moves. Fast plies skip the policy loss. V3 and its continuation add main WDL cross-entropy with weight 1 over all supervised positions. The move-quality term trains the policy through shared features. The value head receives its direct supervision from WDL, with no relative or auxiliary loss. DRI-V2 keeps this beta 15 base and adds the conditional correction described in decision.dri_v2_default."
     rationale = "The sampled search comparisons identify supported corrections, while policy-only pair fitting and unrestricted confidence changes can degrade other positions. The combined objective keeps the search distribution and anchors policy movement to the generating actor."
     governs = [ref.component("training").operation("learn_from_replay"), ref.component("self_play").operation("rebuild_targets")]
+}
+
+ael.Config(ref.component("self_play"), "dri_v2") {
+    title = "DRI-V2 settings"
+    statement = "The default stage-two recipe in config/self_play.toml enables learning.dri_v2 on Square768. Omitting that table keeps previous recipes and identifiers intact."
+    description = "Use preference transfer with beta 15 and V3 main value. The DRI-V2 settings are coefficient 0.25, odds 2, min_gap 0.05, full_gap 0.10, lag 25, simulations 64 and inclusive ply range 16 to 478. Keep config/self_play_preference_beta15.toml as the control and config/self_play_legacy.toml for the prior October default."
+}
+impl.Bind(ref.component("self_play").config("dri_v2")) {
+    code = [impl.file("config/self_play.toml"), impl.symbol("DriV2Config")]
+    verified_by = [impl.symbol("test_dri_default_and_legacy_config_identity"), impl.symbol("test_dri_invalid_config")]
+}
+
+ael.Decision("dri_v2_default") {
+    title = "DRI-V2 as the default self-play objective"
+    statement = "Add a one-sided squared log-odds shortfall to the beta 15 policy loss when two frozen reply checks support a change of favorite."
+    description = "A is the generating actor favorite and B is the saved search distribution favorite. Compute the smaller B minus A gap g across both paired checks in expected game points. Give the pair zero weight unless both gaps reach 0.05. Otherwise w = min(g / 0.10, 1). Add 0.25 times the mean of 0.5 w max(0, log(2) + z_A - z_B)^2 across all policy-eligible rows per microbatch. Only the current logits z receive this gradient. The additional term stops at odds of 2 to 1 for B over A. See docs/dri-v2.md and docs/dri-v2.svg."
+    rationale = "The owner selected this recipe after the matched replay study. DRI-V2 scored 52.21% against beta 15 with search. Its unaided first choices scored 0.0212 percentage points lower. The SF2600 interval includes zero and live compounding remains unverified. Measure the additional collection cost."
+    rejected_alternatives = {
+        beta_15_only = "Retain the unmodified base as the matched comparator. The head-to-head result motivated testing the additional ranking signal by default."
+    }
+    governs = [ref.component("self_play").config("dri_v2"), ref.component("training").operation("learn_from_replay"), ref.component("self_play").operation("collect_game"), ref.component("self_play").operation("rebuild_targets"), ref.component("tooling").operation("run_stage_two"), ref.measure("preference_dri_v2")]
 }
 
 ael.Decision("preference_v2_main_wdl") {

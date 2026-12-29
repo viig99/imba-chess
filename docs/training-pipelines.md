@@ -110,6 +110,12 @@ The human game supplies a **starting position**. Search then produces new
 moves, legal policies, actor priors, visits and value estimates. The learner
 trains on the continuation, with the prefix as context.
 
+The [DRI-V2 objective](dri-v2.md) adds a pair of move comparisons during
+collection. On a change of favorite, the raw actor and its 25-iteration
+predecessor each search both candidate continuations. Replay stores the
+scores. The learner recomputes the gap between its current odds and the
+target odds on each pass. The beta-15 timings below predate these checks.
+
 ```mermaid
 flowchart TD
     HF[("Hugging Face · Lichess")]
@@ -119,6 +125,8 @@ flowchart TD
       A["CPU · Python scheduler + Rust chess and Gumbel tree<br/>Select moves and gather leaves"]
       I["GPU · batched PyTorch inference<br/>Score roots and leaves"]
       A --> I --> A
+      A -->|Eligible disagreement| D["DRI-V2 · two actors, two moves<br/>64 simulations per nonterminal child"]
+      D -->|Frozen scores| A
     end
     P --> A
     A --> T["CPU · Python parent<br/>Completed games with terminal results"]
@@ -136,7 +144,7 @@ flowchart TD
     classDef rust fill:#dff4ed,color:#124b3c,stroke:#62a28f
     classDef device fill:#ece7fa,color:#3d2866,stroke:#9586b9
     class S,P,T,L host
-    class A,U,X,B rust
+    class A,D,U,X,B rust
     class F,I,O device
 ```
 
@@ -153,7 +161,7 @@ PyTorch CPU thread per process. This setting does not limit all I/O threads.
    validates the played move and target coverage, and encodes the 64 squares
    and board metadata. It verifies the terminal result and draw reason.
 2. Rust calculates policy surprise, fills unvisited move values and blends
-   outcome and search estimates. For beta 15 the value target combines 25%
+   outcome and search estimates. For beta 15 and DRI-V2 the value target combines 25%
    outcome, 25% current improved search and 50% of the mean over the next
    eight plies, all from the mover's perspective.
 3. Rust pads legal IDs, masks, policies, priors and completed Q rows in
@@ -205,5 +213,6 @@ was run for this benchmark.
 
 See [streaming](../src/imba_chess/self_play/streaming.py),
 [the collection workers](../src/imba_chess/self_play/workers.py),
-[the training driver](../scripts/run_self_play.py) and
-[the beta-15 configuration](../config/self_play_preference_beta15.toml).
+[the training driver](../scripts/run_self_play.py),
+[the default DRI-V2 configuration](../config/self_play.toml) and
+[the timed beta-15 configuration](../config/self_play_preference_beta15.toml).

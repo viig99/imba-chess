@@ -93,6 +93,30 @@ class ReplayConfig:
 
 
 @dataclass(frozen=True)
+class DriV2Config:
+    """Two frozen reply checks followed by a one-sided pairwise loss."""
+
+    coefficient: float = 0.25
+    odds: float = 2.0
+    min_gap: float = 0.05
+    full_gap: float = 0.10
+    lag: int = 25
+    simulations: int = 64
+    min_ply: int = 16
+    max_ply: int = 478
+
+    def __post_init__(self):
+        if any(type(v) not in (int, float) or not math.isfinite(v)
+               for v in (self.coefficient, self.odds, self.min_gap, self.full_gap)):
+            raise ValueError("DRI-V2 scales must be finite numbers")
+        if self.coefficient <= 0 or self.odds <= 1 or not 0 < self.min_gap <= self.full_gap <= 1:
+            raise ValueError("DRI-V2 needs coefficient > 0, odds > 1 and 0 < min_gap <= full_gap <= 1")
+        if (any(type(v) is not int for v in (self.lag, self.simulations, self.min_ply, self.max_ply))
+                or self.lag < 1 or self.simulations < 1 or not 0 <= self.min_ply <= self.max_ply):
+            raise ValueError("invalid DRI-V2 lag, reply budget or ply range")
+
+
+@dataclass(frozen=True)
 class LearningConfig:
     lr: float = 1e-5
     value_weight: float = 1.0
@@ -123,6 +147,7 @@ class LearningConfig:
     value_future_plies: int = 8
     # Scale only the explicit quality gain. V1 through V3 hard-coded 10.
     preference_beta: float = 10.0
+    dri_v2: DriV2Config | None = None
 
     @property
     def auxiliary_value_lambdas(self):
@@ -163,6 +188,12 @@ class LearningConfig:
             raise ValueError("preference_beta must be finite and positive")
         if not self.preference_transfer and self.preference_beta != 10.0:
             raise ValueError("preference_beta requires preference_transfer")
+        if isinstance(self.dri_v2, dict):
+            object.__setattr__(self, "dri_v2", DriV2Config(**self.dri_v2))
+        if self.dri_v2 is not None and (
+            not isinstance(self.dri_v2, DriV2Config) or not self.preference_transfer
+        ):
+            raise ValueError("DRI-V2 requires preference transfer and a reply-check configuration")
         if self.preference_transfer and self.policy_surprise_enabled:
             raise ValueError("preference transfer requires uniform policy weights")
         if type(self.policy_surprise_enabled) is not bool:
@@ -220,10 +251,16 @@ class SelfPlayConfig:
     streaming: StreamingConfig = field(default_factory=StreamingConfig)
     regret: RegretConfig | None = None
 
+    def __post_init__(self):
+        if self.learning.dri_v2 is not None and not isinstance(self.search, GumbelConfig):
+            raise ValueError("DRI-V2 requires Gumbel search")
+
     @cached_property
     def identifier(self):
         settings = asdict(self)
         # Preserve legacy identifiers, including V3 optimizer checkpoints.
+        if self.learning.dri_v2 is None:
+            del settings["learning"]["dri_v2"]
         if self.learning.preference_beta == 10.0:
             del settings["learning"]["preference_beta"]
         else:
@@ -294,7 +331,7 @@ def load_config(path):
     ):
         raise ValueError("the fast search must be smaller than the full [search]")
     for section in (cfg.collection, cfg.replay, cfg.learning):
-        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("preference_transfer", "value_weight", "value_search_mix", "value_future_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
+        if any(not math.isfinite(v) or v <= 0 for k, v in asdict(section).items() if not k.startswith(("policy_surprise_", "auxiliary_value_")) and k not in ("dri_v2", "preference_transfer", "value_weight", "value_search_mix", "value_future_mix", "value_search_source", "inference_dtype", "ema_decay", *CollectionConfig.RESUMABLE_FIELDS)):
             raise ValueError("stage-2 sizes and learning settings must be positive")
     if not all(math.isfinite(v) for v in asdict(cfg.run).values()):
         raise ValueError("run settings must be finite")

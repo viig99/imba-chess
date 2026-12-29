@@ -79,7 +79,7 @@ ael.Component("self_play") {
     statement = "Collects completed games under frozen actor weights and feeds labelled positions through a rolling replay window."
 }
 impl.Bind(ref.component("self_play")) {
-    owns = [impl.glob("src/imba_chess/self_play/${name}.py") for name in ["__init__", "collector", "config", "dataset", "evaluation", "regret", "runtime", "seeds", "stockfish", "streaming", "workers"]]
+    owns = [impl.glob("src/imba_chess/self_play/${name}.py") for name in ["__init__", "collector", "config", "dataset", "dri", "evaluation", "regret", "runtime", "seeds", "stockfish", "streaming", "workers"]]
 }
 
 ael.Component("training") {

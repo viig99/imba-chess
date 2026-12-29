@@ -1,0 +1,396 @@
+{
+  "study": "DRI-V2",
+  "date": "2026-12-29",
+  "decision": "Default for new stage-two training. Keep beta 15 as the matched control. Sustained strength and better unaided first choices are not established.",
+  "scope": "Fixed replay from two checkpoints of one Square768 lineage. Each treatment and control used the same three data orders. Results here compare the planned coefficient 0.25 with zero. The final players are exponential moving averages. Engine scores are evaluation only.",
+  "design": {
+    "starts": [
+      2301,
+      2451
+    ],
+    "data_orders": [
+      341261,
+      539663,
+      696799
+    ],
+    "games_first_phase": 5632,
+    "passes_first_phase": 2,
+    "games_second_phase": 4096,
+    "updates_second_phase": 400,
+    "coefficient": 0.25,
+    "margin_log_odds": 0.6931471806,
+    "minimum_expected_gain": 0.05,
+    "full_weight_gain": 0.1,
+    "reply_simulations_per_child": 64,
+    "inclusive_ply_range": [
+      16,
+      478
+    ],
+    "checkpoint_offsets": [
+      0,
+      -25
+    ],
+    "frozen_checks": "Averaged checkpoints generated these games. Live collection uses the raw generating actor at each move and its raw predecessor."
+  },
+  "units": {
+    "score": "Percent of available game points. A draw earns half a point.",
+    "first_choice_pp": "DRI-V2 minus beta 15 in expected game points multiplied by 100. No model search during move selection. Score changes of identical moves are zero.",
+    "delta_pp": "DRI-V2 minus beta 15 in percentage points.",
+    "ci95": "95% bootstrap interval in the same units as that estimate. Conditional on the tested players and data orders.",
+    "pairs": "Distinct shared openings. complete_pairs counts color reversals across players."
+  },
+  "training": {
+    "eligible": 1351468,
+    "candidates": 422992,
+    "kept": 158190,
+    "reply_evaluations": 107703477,
+    "gameplay_evaluations": 356325433
+  },
+  "windows": {
+    "2301": {
+      "fit_games": 9728,
+      "training_phases": [
+        {
+          "actor": 2301,
+          "reference": 2276,
+          "eligible": 382846,
+          "unique_prefixes": 322425,
+          "candidates": 118693,
+          "kept": 44352,
+          "reply_evaluations": 30216204
+        },
+        {
+          "actor": 2326,
+          "reference": 2301,
+          "eligible": 281465,
+          "unique_prefixes": 241721,
+          "candidates": 89849,
+          "kept": 33738,
+          "reply_evaluations": 22877464
+        }
+      ],
+      "held_out": {
+        "positions": 346111,
+        "games": 6083,
+        "distinct": 346111,
+        "histories_in_fit": 0
+      },
+      "first_choice_pp": {
+        "mean": -0.0204849986,
+        "orders": [
+          -0.0185982243,
+          -0.024301308,
+          -0.0185554634
+        ],
+        "ci95": [
+          -0.0311994992,
+          -0.0096289404
+        ]
+      },
+      "paired_score_pct": {
+        "games": 1200,
+        "pairs": 200,
+        "score": 50.6666666667,
+        "by_copy": [
+          52.125,
+          49.75,
+          50.125
+        ],
+        "ci95": [
+          48.75,
+          52.5416666667
+        ],
+        "wins": 503,
+        "losses": 487,
+        "draws": 210,
+        "caps": 0,
+        "complete_pairs": 600,
+        "no_caps": 50.6666666667
+      },
+      "sf2600": {
+        "base": {
+          "wins": 367,
+          "draws": 208,
+          "losses": 175,
+          "games": 750,
+          "score": 62.8
+        },
+        "dri": {
+          "wins": 407,
+          "draws": 193,
+          "losses": 150,
+          "games": 750,
+          "score": 67.1333333333
+        },
+        "delta_pp": 4.3333333333,
+        "ci95": [
+          0.5333333333,
+          8.3333333333
+        ]
+      }
+    },
+    "2451": {
+      "fit_games": 9728,
+      "training_phases": [
+        {
+          "actor": 2451,
+          "reference": 2426,
+          "eligible": 395226,
+          "unique_prefixes": 332687,
+          "candidates": 124015,
+          "kept": 46405,
+          "reply_evaluations": 31578684
+        },
+        {
+          "actor": 2476,
+          "reference": 2451,
+          "eligible": 291931,
+          "unique_prefixes": 249037,
+          "candidates": 90435,
+          "kept": 33695,
+          "reply_evaluations": 23031125
+        }
+      ],
+      "held_out": {
+        "positions": 320923,
+        "games": 6087,
+        "distinct": 320923,
+        "histories_in_fit": 0
+      },
+      "first_choice_pp": {
+        "mean": -0.0219068645,
+        "orders": [
+          -0.0207892547,
+          -0.0211673828,
+          -0.0237639558
+        ],
+        "ci95": [
+          -0.0325937132,
+          -0.0111907897
+        ]
+      },
+      "paired_score_pct": {
+        "games": 1200,
+        "pairs": 200,
+        "score": 53.75,
+        "by_copy": [
+          54.75,
+          54.75,
+          51.75
+        ],
+        "ci95": [
+          51.5833333333,
+          55.9166666667
+        ],
+        "wins": 528,
+        "losses": 438,
+        "draws": 234,
+        "caps": 0,
+        "complete_pairs": 600,
+        "no_caps": 53.75
+      },
+      "sf2600": {
+        "base": {
+          "wins": 392,
+          "draws": 184,
+          "losses": 174,
+          "games": 750,
+          "score": 64.5333333333
+        },
+        "dri": {
+          "wins": 380,
+          "draws": 210,
+          "losses": 160,
+          "games": 750,
+          "score": 64.6666666667
+        },
+        "delta_pp": 0.1333333333,
+        "ci95": [
+          -5.3333333333,
+          5.9333333333
+        ]
+      }
+    }
+  },
+  "first_choice_pp": {
+    "mean": -0.0211959315,
+    "orders": [
+      -0.0196937395,
+      -0.0227343454,
+      -0.0211597096
+    ],
+    "ci95": [
+      -0.0286925089,
+      -0.0136403617
+    ],
+    "nodes_per_choice": 50000,
+    "held_out_games": 12170,
+    "positions": 667034,
+    "method": "Primary measure. Resample whole games within each window 10000 times with all orders together. Average the two window estimates equally."
+  },
+  "paired_score_pct": {
+    "games": 2400,
+    "pairs": 200,
+    "score": 52.2083333333,
+    "by_copy": [
+      52.125,
+      49.75,
+      50.125,
+      54.75,
+      54.75,
+      51.75
+    ],
+    "ci95": [
+      50.75,
+      53.6666666667
+    ],
+    "wins": 1031,
+    "losses": 925,
+    "draws": 444,
+    "caps": 0,
+    "complete_pairs": 1200,
+    "no_caps": 52.2083333333,
+    "method": "256 simulations, no root noise. Reverse colors and resample 200 openings 20000 times with all six copies together."
+  },
+  "sf2600": {
+    "base": {
+      "wins": 759,
+      "draws": 392,
+      "losses": 349,
+      "games": 1500,
+      "score": 63.6666666667
+    },
+    "dri": {
+      "wins": 787,
+      "draws": 403,
+      "losses": 310,
+      "games": 1500,
+      "score": 65.9
+    },
+    "delta_pp": 2.2333333333,
+    "ci95": [
+      -1.0,
+      5.7666666667
+    ],
+    "data_order": 341261,
+    "protocol_per_copy": {
+      "opponent": "Stockfish 19",
+      "uci_elo": 2600,
+      "nodes": 40000,
+      "max_seconds": 5,
+      "threads": 1,
+      "hash_mib": 64,
+      "search": "Gumbel",
+      "simulations": 512,
+      "value_scale": 0.5,
+      "games": 750,
+      "batch_games": 50,
+      "concurrent_games": 8,
+      "seed_base": 1042
+    },
+    "method": "Gated follow-up. One order per start. Resample 15 groups of 50 games 20000 times, preserving group index across players. All games start from the initial board."
+  },
+  "exploratory_confidence": {
+    "method": "Scale the control logits by one positive constant per copy fitted on separate older positions. Reuse the paired protocol. Report nominal and multiplicity-adjusted intervals.",
+    "dri_vs_softened_beta": {
+      "games": 2400,
+      "pairs": 200,
+      "score": 52.375,
+      "by_copy": [
+        54.0,
+        48.75,
+        50.875,
+        53.5,
+        54.25,
+        52.875
+      ],
+      "ci95": [
+        50.9166666667,
+        53.875
+      ],
+      "wins": 1026,
+      "losses": 912,
+      "draws": 462,
+      "caps": 0,
+      "complete_pairs": 1200,
+      "no_caps": 52.375,
+      "ci97_5": [
+        50.7083333333,
+        54.0833333333
+      ]
+    },
+    "softened_vs_original_beta": {
+      "games": 2400,
+      "pairs": 200,
+      "score": 51.1458333333,
+      "by_copy": [
+        51.125,
+        51.875,
+        51.75,
+        51.875,
+        52.0,
+        48.25
+      ],
+      "ci95": [
+        49.8333333333,
+        52.5
+      ],
+      "wins": 1010,
+      "losses": 955,
+      "draws": 435,
+      "caps": 0,
+      "complete_pairs": 1200,
+      "no_caps": 51.1458333333,
+      "ci97_5": [
+        49.625,
+        52.7291666667
+      ]
+    }
+  },
+  "worked_example": {
+    "start": 2301,
+    "fit_game": 2872,
+    "ply": 59,
+    "fen": "3k2r1/p3n1pr/1p1Q3p/3pPP1q/2p5/P1P5/5P1P/1RB1R1K1 b - - 1 30",
+    "actor_favorite": "Ke8",
+    "search_favorite": "Kc8",
+    "actor_probabilities": {
+      "Ke8": 0.9099069969,
+      "Kc8": 0.0900930031
+    },
+    "search_probabilities": {
+      "Ke8": 0.0,
+      "Kc8": 1.0
+    },
+    "expected_points_by_checkpoint": {
+      "2301": {
+        "Ke8": 0.1313370085,
+        "Kc8": 0.3647079409
+      },
+      "2276": {
+        "Ke8": 0.1177914447,
+        "Kc8": 0.3801065586
+      }
+    },
+    "extra_gradient_difference_at_actor": 1.5028235903
+  },
+  "source_sha256": {
+    "PLAN.json": "1583d5a7b979a4e03033421fa6c0a3455fed1edf529544f2a52a5b4ac6c59e0f",
+    "matches/results.json": "0db90a16cbe39b06100241873909fb77cca4da83de515b5333c966195477505e",
+    "summary.json": "63b80eaad4b8bbad5b426729d630bfac830be096f582b5531efc44c095d55c19",
+    "game-evidence.json": "91481c54620f50f76c00cb4f7083ed0317d818293b3112b09a20f57324faaa41",
+    "independent.json": "5221177c24c9fc2845814e38996b5efa7a76c83161788acbcaaf5e1236d1893f",
+    "sf2600/comparison.json": "9f6285db1f53d07bc7c84e1de632adbc43818e09faeb4c788621ceaf4c79f309",
+    "external-plan.json": "22b72aded7dad1084adf770384f9d99e6da2e41585b0f7449d14a1e25c6d7130",
+    "confidence-play/results.json": "278350e4816551e7ba94e11aa406ffbbf0e0636d73a1039d30091507b15accd0",
+    "example.json": "6730f62b90c22923339d9a2a451eb97c7222a19249e85176c5fc5c88d40ee33d",
+    "2301/lesson/pairs.json": "1f3332d9f4c80566544a8b493b87f65e9a9866214544b5f84392f38c95f9f067",
+    "2301/lesson/checks.json": "55b8094e8b65d4096cd2292420d84526784a3b3e2dab86cad9772d3e6abb3d1a",
+    "2301/wash/pairs.json": "14bcbf21b8ee132a24de5899182865d6a8fee28090ef46acf8e7a2f4efa09f7b",
+    "2301/wash/checks.json": "a7010d2f3832a58b1243360c3d5e7d399a2f03445dcfe23f1f9a8642584ce4b6",
+    "2451/lesson/pairs.json": "5947583d963aa00858c4a8d96d2f3fe1be122904f9eaaeaba5f3d7bf09f2309a",
+    "2451/lesson/checks.json": "504df43f53d90b4ff4023c57f81ab72a59e6f2384bbfff18f3a13586122e66d9",
+    "2451/wash/pairs.json": "9fc394feaf800be8b770c7f14ad48b8030699a73c211c0bfb2f82f37f8a019f2",
+    "2451/wash/checks.json": "47ccc3859468c6c1b2686a49e3ce65e0abf1d875060d729144b8a8baae41269b"
+  }
+}

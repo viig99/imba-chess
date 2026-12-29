@@ -1,5 +1,5 @@
-"""Manually invoked collect/train/evaluate loop with restartable phases; the defaults are the
-recommended stage-2 recipe (README "Recommended stage-2 run").
+"""Collect, train and evaluate with restartable phases. The default is DRI-V2
+on Square768. See docs/dri-v2.md for the objective and migration instructions.
 
 The external nightly schedule is deliberately not installed by this command.
 """
@@ -16,7 +16,7 @@ import shutil
 from pathlib import Path
 import time
 import torch
-from imba_chess.data.self_play_store import SelfPlayStore, atomic_json
+from imba_chess.data.self_play_store import SelfPlayStore, atomic_json, sync_directory
 from imba_chess.self_play.collector import collect, CollectionMetrics
 from imba_chess.self_play.config import CollectionConfig, load_config
 from imba_chess.self_play.evaluation import (
@@ -30,12 +30,50 @@ from imba_chess.self_play.streaming import StreamingStarts
 from imba_chess.self_play.trainer import Stage2Trainer, atomic_checkpoint
 from imba_chess.self_play.workers import CollectionWorkers, split_games
 
-# The defaults are the recommended stage-2 recipe (README "Recommended stage-2 run"): the config of
-# the 2026-10 long run on a 16 GB 5070 Ti, continuous, observe-only screens.
+# DRI-V2 with continuous, observe-only screens.
 DEFAULT_CONFIG = Path("config/self_play.toml")
 DEFAULT_SEEDS = Path("artifacts/corpus/v4_self_play_seeds_4096.json")
-# About 7 hours (~14.8k games/h) on the 5070 Ti; screens are observe-only, so rarer is cheaper.
+# Strength screens are observe-only by default.
 DEFAULT_SCREEN_GAMES = 100000
+
+def _dri_reference(state, directory, recipe):
+    """Resolve the exact predecessor or record a bounded startup period."""
+    end = state["iteration"] + int(state["phase"] != "collect")
+    start, history = state.get("dri_start"), state.get("dri_history")
+    if (type(start) is not int or not 0 <= start <= end or not isinstance(history, list)
+            or [entry["iteration"] for entry in history] != list(range(max(start, end - recipe.lag), end))):
+        raise ValueError("incomplete DRI-V2 actor history")
+    for entry in history:
+        digest = entry["sha256"]
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("invalid DRI-V2 actor digest")
+        path = directory / f"actor-{digest}.pt"
+        if not path.is_file():
+            raise FileNotFoundError(f"missing DRI-V2 actor {path}")
+    if len(history) < recipe.lag:
+        return None
+    prior = history[0]
+    path = directory / f'actor-{prior["sha256"]}.pt'
+    if file_hash(path) != prior["sha256"]:
+        raise ValueError(f"DRI-V2 actor checksum mismatch for {path}")
+    return dict(actor_id=prior["actor_id"], path=str(path))
+
+
+def _remember_actor(state, directory, recipe, model):
+    # Raw collection weights only. A content address allows old recovery
+    # checkpoints to keep their exact history even if an iteration is retried.
+    staged = directory / "pending.pt"
+    atomic_checkpoint(staged, dict(model=model.state_dict()))
+    digest = file_hash(staged)
+    os.replace(staged, directory / f"actor-{digest}.pt")
+    sync_directory(directory)
+    entry = dict(iteration=state["iteration"], actor_id=state["actor_id"], sha256=digest)
+    state["dri_history"] = (state["dri_history"] + [entry])[-recipe.lag:]
+
+
+def _dri_files(progress):
+    return {f'actor-{e["sha256"]}.pt' for e in progress.get("dri_history", ())}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -119,15 +157,13 @@ def main():
         "--screen-games",
         type=int,
         help=f"Screen at the first phase boundary after this many completed games "
-             f"(default {DEFAULT_SCREEN_GAMES}, about 7 hours on the 5070 Ti)",
+             f"(default {DEFAULT_SCREEN_GAMES})",
     )
     parser.add_argument(
         "--collect-workers",
         type=int,
-        default=5,
-        help="Collection processes sharing the GPU; --concurrent-games is split across them. "
-             "One search thread per process is the collection bottleneck (execution-only; "
-             "preserves resume config identity)",
+        help="Collection processes sharing the GPU (default 3 for DRI-V2, 5 for older recipes). "
+             "--concurrent-games is split across them. This preserves resume config identity.",
     )
     parser.add_argument(
         "--concurrent-games",
@@ -166,7 +202,7 @@ def main():
         parser.error("--stream-from requires --initialize")
     if args.concurrent_games is not None and args.concurrent_games < 1:
         parser.error("--concurrent-games must be positive")
-    if args.collect_workers < 1:
+    if args.collect_workers is not None and args.collect_workers < 1:
         parser.error("--collect-workers must be positive")
     if any(not math.isfinite(value) or value <= 0 for value in
            (args.worker_startup_timeout, args.worker_progress_timeout, args.worker_shutdown_timeout)):
@@ -195,6 +231,10 @@ def main():
         args.continuous = args.until is None
     torch.set_num_threads(args.cpu_threads)
     cfg = load_config(args.config)
+    dri = cfg.learning.dri_v2
+    actor_directory = args.output / "dri-actors"
+    if args.collect_workers is None:
+        args.collect_workers = 3 if dri else 5
     if args.collect_workers > 1:
         try:
             split_games(args.concurrent_games or cfg.collection.concurrent_games, args.collect_workers)
@@ -274,6 +314,9 @@ def main():
                 phase="collect",
                 halted=False,
             )
+        switching_dri = previous_learning is not None and previous_learning.dri_v2 != dri
+        if not args.resume and dri:
+            state.update(dri_start=0, dri_history=[])
         if args.resume and not (args.output / "stream" / "consumer.json").exists():
             raise FileNotFoundError("stream consumer state missing; refusing source rewind")
         start_sampler = resources.enter_context(
@@ -353,7 +396,20 @@ def main():
                     # Pruned since; the full state holds the same EMA weights.
                     atomic_checkpoint(ema_actor, dict(model=trainer.ema_state_dict()))
                     state["ema_actor_id"] = file_hash(ema_actor)
-                atomic_json(state_path, state)
+                if not switching_dri:
+                    atomic_json(state_path, state)
+            if switching_dri:
+                if state["phase"] != "collect" or saved_at != published_at:
+                    raise ValueError("switch DRI-V2 at a fully checkpointed collection boundary")
+                if not dri:
+                    state.pop("dri_start", None)
+                    state.pop("dri_history", None)
+                elif not previous_learning.dri_v2 or previous_learning.dri_v2.lag != dri.lag:
+                    state.update(dri_start=state["iteration"], dri_history=[])
+            elif dri and any(restored.get(k) != state.get(k) for k in ("dri_history", "dri_start")):
+                raise ValueError("DRI-V2 history differs from the full checkpoint")
+            if dri:
+                _dri_reference(state, actor_directory, dri)
         else:
             if args.initialize_optimizer:
                 trainer.initialize_optimization(checkpoint)
@@ -407,10 +463,10 @@ def main():
                 atomic_checkpoint(ema_actor, dict(model=trainer.ema_state_dict()))
                 state.update(ema_actor=str(ema_actor), ema_actor_id=file_hash(ema_actor))
 
-        def publish_checkpoint():
+        def publish_checkpoint(suffix=""):
             path = (
                 args.output
-                / f"state-{state['iteration']:06d}-{state['phase']}-{trainer.steps:09d}.pt"
+                / f"state-{state['iteration']:06d}-{state['phase']}-{trainer.steps:09d}{suffix}.pt"
             )
             state["checkpoint"] = str(path)
             trainer.checkpoint(
@@ -453,9 +509,15 @@ def main():
                 )
             print(metrics, flush=True)
 
+        if switching_dri:
+            # Publish the new optimizer/config pairing before any more collection.
+            # A distinct path leaves the old state usable until the atomic switch.
+            publish_checkpoint(suffix=f"-recipe-{cfg.identifier[:12]}")
+
         log(
             dict(
                 event="run_start",
+                dri_v2=asdict(dri) if dri else None,
                 concurrent_games=args.concurrent_games
                 or cfg.collection.concurrent_games,
                 inference_options=getattr(runtime, "options", {}),
@@ -482,11 +544,16 @@ def main():
             atomic_json(state_path, state)
             prune()
             pinned = set(store.active_shards())
+            actors = _dri_files(state)
             for path in args.output.glob("*.pt"):
                 # Memory-mapped: only the shard list is read, not the tensors.
                 saved = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
                 pinned.update(saved.get("replay_shards", []))
+                actors.update(_dri_files(saved.get("progress", {})))
                 del saved
+            for path in actor_directory.glob("actor-" + "[0-9a-f]" * 64 + ".pt"):
+                if path.name not in actors:
+                    path.unlink()
             store.collect_garbage(pinned_shards=pinned)
 
         next_screen = time.monotonic() + (args.screen_seconds or 0)
@@ -514,7 +581,13 @@ def main():
                             )
                         )
 
+                reference = _dri_reference(state, actor_directory, dri) if dri else None
+                if dri:
+                    log(dict(event="dri_reference",
+                             dri_warmup_remaining=dri.lag - len(state["dri_history"]),
+                             dri_actor=reference["actor_id"] if reference else None))
                 metrics = (workers.collect if workers else collect)(
+                    **({"dri_reference": reference} if dri else {}),
                     runtime=runtime,
                     config=cfg,
                     actor_id=state["actor_id"],
@@ -536,6 +609,8 @@ def main():
                 if not cfg.collection.phase_complete(metrics.counts):
                     publish_checkpoint()
                     break
+                if dri:
+                    _remember_actor(state, actor_directory, dri, runtime.model)
                 start_sampler.finish_phase(keep=workers.carried_ids if workers else frozenset())
                 # Counted once, persisted with the collect -> train transition.
                 state["games_since_screen"] = (

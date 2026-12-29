@@ -264,3 +264,14 @@ ext.ResearchObservation("preference_decision_balance") {
     evidence = [".ael/evidence/preference-beta15-2026-12-23.json"]
     limitation = "Stockfish scores the actual choices. Search supplies a reference move. When that move starts first, measure its lead over the runner-up. Otherwise compare it with the starting favorite. The decomposition is descriptive and covers all intervening updates. It cannot isolate a particular policy term or predict match strength."
 }
+
+ext.ResearchObservation("preference_dri_v2") {
+    title = "DRI-V2 against beta 15 on matched replay"
+    statement = "The DRI-V2 players scored higher in paired play with search. Their unaided first choices scored slightly lower on held-out positions."
+    description = "Averaged copies from starts 2301 and 2451 used three data orders per start. Both reply checks supported 158190 of 422992 proposed changes. The checks added 107703477 neural evaluations, 30.23% of gameplay evaluations. With 256 simulations DRI-V2 scored 52.21% [50.75, 53.67] against beta 15 over 2400 games on 200 openings with colors reversed. Its primary unaided score changed by -0.0212 percentage points [-0.0287, -0.0136] on 667034 positions from 12170 disjoint games, negative for all six copies. The first training order played SF2600 at 512 simulations. DRI-V2 scored 65.90% and beta 15 scored 63.67% over 1500 games each, a change of +2.23 percentage points [-1.00, +5.77]."
+    unit = "percent of available game points and percentage point differences with conditional 95% bootstrap intervals"
+    scope = [ref.component("training").operation("learn_from_replay"), ref.component("tooling").operation("probe_transfer")]
+    observed_on = "2026-12-29"
+    evidence = [".ael/evidence/dri-v2-2026-12-29.json"]
+    limitation = "Two windows share a lineage. The replay study used fixed data generated with averaged models. Live training uses raw actors and refreshes them during collection. The SF2600 change was +4.33 points from 2301 and +0.13 from 2451. The results cannot establish sustained improvement, absolute Elo or a live throughput gain. Stockfish supplied evaluation only."
+}

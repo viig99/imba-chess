@@ -8,6 +8,7 @@ import torch
 from imba_chess.data.event_builder import BOS_TOKEN_ID, EVENT_TOKEN_ID, TARGET_IGNORE_INDEX
 from imba_chess.data.collate import collate_jagged_batch
 from imba_chess.data.self_play_store import validate_game
+from .dri import evidence_weight
 
 
 def outcome_wdl(outcome_white, white_to_move):
@@ -119,6 +120,12 @@ def reconstruct(game, *, move_vocab, encoder, max_positions, learning=None):
     )
     if preference:
         sample["preference_beta"] = learning.preference_beta
+        if learning.dri_v2 is not None:
+            sample["dri_v2"] = learning.dri_v2
+            sample["dri_weight"] = [
+                evidence_weight(t, game["takeover_ply"] + i, learning.dri_v2)
+                for i, t in enumerate(targets)
+            ]
     sample.update(_weights(targets, sample["policy_surprise"], learning))
     if learning is not None and learning.auxiliary_value_weight > 0:
         if isinstance(learning.auxiliary_value_lambda, tuple):
@@ -170,6 +177,16 @@ def collate_self_play(samples):
         if len(betas) != 1:
             raise ValueError("mixed preference coefficients in training batch")
         batch["preference_beta"] = betas.pop()
+        recipes = {s.get("dri_v2") for s in samples}
+        if len(recipes) != 1:
+            raise ValueError("mixed DRI-V2 configurations in training batch")
+        recipe = recipes.pop()
+        if recipe is not None:
+            batch["dri_weight"] = torch.tensor(
+                [w for s in samples for w in s["dri_weight"]], dtype=torch.float32
+            )
+            batch["dri_coefficient"] = recipe.coefficient
+            batch["dri_margin"] = math.log(recipe.odds)
     batch["actor_prior_available"] = torch.tensor(
         [p is not None for p in actor_priors], dtype=torch.bool
     )

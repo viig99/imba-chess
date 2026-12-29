@@ -13,6 +13,7 @@ from imba_chess.eval.position_evaluator import (
     _SequenceHistory,
 )
 from imba_chess.eval.search import terminal_value_for_color
+from .dri import HistoryFilter, ReplyChecks
 
 
 class CollectionError(RuntimeError):
@@ -63,6 +64,7 @@ def play_game(
     playout_cap=None,
     should_pause=lambda: False,
     current_actor=None,
+    reply_checks=None,
 ):
     """playout_cap: a CollectionConfig with playout_cap on, or None for a full
     search on every move (always the case outside self-play collection).
@@ -186,6 +188,12 @@ def play_game(
             game["targets"].append(target)
             game["moves"].append(result.move_uci)
             history.append_observed_position(board)
+            if reply_checks is not None and seed.split == "train" and kind == "full":
+                yield from reply_checks.check(
+                    board=board, history=history, target=target, runtime=current_runtime,
+                    actor_id=current_actor, game_id=game_id, search_config=config,
+                    max_positions=max_positions, should_stop=should_stop,
+                )
             history.record_played_move(result.move_uci)
             board.push(move)
     except InterruptedError:
@@ -341,6 +349,13 @@ class CollectionPhase:
         self.should_launch, self.iteration, self.on_game = should_launch, iteration, on_game
         self.metrics = metrics or CollectionMetrics()
         self.skipped = set(skip_ids)
+        self.dri = None
+        if config.learning.dri_v2 is not None:
+            self.dri = HistoryFilter(config.learning.dri_v2)
+            # Restore exact prefixes after a partial flush and restart.
+            if self.skipped:
+                for summary in store.phase_summaries(iteration=iteration, actor_id=actor_id):
+                    self.dri.record(store.read_game(summary["id"]), self.metrics.counts)
         self.active = dict(carried or {})
         self.launches = 0
         self.exhausted = False
@@ -421,6 +436,8 @@ class CollectionPhase:
                 from .regret import suffix_regrets
 
                 suffix_regrets(game)  # Fail explicitly before replay serialization.
+            if self.dri is not None:
+                self.dri.record(game, self.metrics.counts)
             store.add(game, before_flush=self._journal)
             if config.regret is not None and gid in store.seen:
                 self.start_sampler.reconcile(store)
@@ -471,9 +488,23 @@ def collect(
     metrics=None,
     concurrent_games=None,
     start_sampler,
+    dri_reference=None,
 ):
     if concurrent_games is not None and concurrent_games < 1:
         raise ValueError("concurrent_games must be positive")
+    checks = None
+    if dri_reference is not None:
+        # Loading a second model seeds the process. Preserve the trainer's RNGs.
+        import torch
+        from .runtime import load_runtime
+
+        py_state = random.getstate()
+        try:
+            with torch.random.fork_rng():
+                prior, _ = load_runtime(config, dri_reference["path"], runtime.device)
+        finally:
+            random.setstate(py_state)
+        checks = ReplyChecks(config.learning.dri_v2, prior, dri_reference["actor_id"])
     phase = CollectionPhase(
         config=config,
         actor_id=actor_id,
@@ -495,6 +526,7 @@ def collect(
                 runtime=runtime,
                 config=config,
                 config_id=config.identifier,
+                reply_checks=checks,
                 actor_id=actor_id,
                 seed=seed,
                 game_id=gid,
@@ -508,7 +540,7 @@ def collect(
     try:
         BatchScheduler(
             game_factory=iter(factory()),
-            executors=runtime.executors,
+            executors=checks.executors(runtime) if checks else runtime.executors,
             concurrent_games=(
                 config.collection.concurrent_games
                 if concurrent_games is None
@@ -523,18 +555,21 @@ def collect(
         raise
     finally:
         getattr(runtime, "clear_caches", lambda: None)()
+        if checks:
+            getattr(checks.previous, "clear_caches", lambda: None)()
         phase.finish()
     return phase.metrics
 
 
 def launch_game(
     *, runtime, config, config_id, actor_id, seed, game_id, max_positions,
-    should_stop, on_position, should_pause=lambda: False, current_actor=None,
+    should_stop, on_position, should_pause=lambda: False, current_actor=None, reply_checks=None,
 ):
     """One self-play game coroutine with the run's search and collection limits."""
     return play_game(
         should_pause=should_pause,
         current_actor=current_actor,
+        reply_checks=reply_checks,
         seed=seed,
         game_id=game_id,
         actor_id=actor_id,
